@@ -1,0 +1,33 @@
+name: Academy live check (daily)
+
+# Каждый день и по кнопке: открыть живой сайт Академии в браузере (компьютер, iPhone, Android),
+# проверить адреса, уроки и прямые ссылки. При сбое — задача в GitHub с отчётом; когда сайт снова работает, задача закрывается.
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  live-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Check the live site
+        id: check
+        run: node scripts/live-check.mjs https://kubera-lab.github.io/kubera-claude-academy/
+      - name: Report in a GitHub issue
+        if: always() && steps.check.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/live-issue.sh ${{ steps.check.outcome == 'success' && 'pass' || 'fail' }}
