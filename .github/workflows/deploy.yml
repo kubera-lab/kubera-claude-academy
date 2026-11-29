@@ -5,6 +5,9 @@ name: KUBERA Claude Academy — check and publish (Cloudflare Pages, free plan)
 # Free plan only: static files + one Pages Function stub (functions/api/tutor.ts returns 501).
 # Needs one repository secret: CLOUDFLARE_API_TOKEN (Account · Cloudflare Pages · Edit).
 # Without the secret the job still checks and builds, and skips the publish step.
+# Also on every push to main, after all checks pass: publish the same dist/ to the gh-pages branch,
+# which GitHub Pages serves free at https://kubera-lab.github.io/kubera-claude-academy/ .
+# This uses only the built-in GITHUB_TOKEN. Each publish is a normal new commit (history is kept).
 
 on:
   push:
@@ -13,7 +16,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: academy-deploy-${{ github.ref }}
@@ -45,6 +48,36 @@ jobs:
           npx vite preview --port 4173 --strictPort &
           npx --yes wait-on http://localhost:4173/ --timeout 30000
           npm run e2e
+      - name: Publish to GitHub Pages (gh-pages branch, history kept)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin gh-pages
+          git worktree add ../site origin/gh-pages
+          cd ../site
+          git checkout -B gh-pages
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$GITHUB_WORKSPACE/dist/." .
+          touch .nojekyll
+          git add -A
+          if git diff --cached --quiet; then echo "gh-pages already up to date"; exit 0; fi
+          git commit -m "Publish site (built from main $(echo $GITHUB_SHA | cut -c1-7))"
+          git push origin gh-pages
+      - name: Check GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          base=https://kubera-lab.github.io/kubera-claude-academy
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$base/ai-start/data/lab2.js?v=$GITHUB_SHA")
+            echo "try $i: /ai-start/data/lab2.js → $code"
+            if [ "$code" = "200" ]; then break; fi
+            sleep 20
+          done
+          [ "$code" = "200" ]
+          curl -sf "$base/" | grep -q "KUBERA Claude Academy"
+          curl -sf "$base/ai-start/" | grep -q "KUBERA AI START"
       - name: Create the Pages project if it does not exist yet (free plan)
         if: env.HAS_TOKEN == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
