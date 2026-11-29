@@ -65,6 +65,7 @@ export default function App() {
             <a href="#dashboard" aria-current={cur('dashboard')}>{t('nav.dashboard')}</a>
             <a href="#search" aria-current={cur('search')}>{t('nav.search')}</a>
             <a href="#about" aria-current={cur('about')}>{t('nav.about')}</a>
+            <a href="./ai-start/">{t('nav.aistart')}</a>
             <span className="langsw" role="group" aria-label={t('nav.lang')}>
               {(['en', 'ru'] as Lang[]).map((l) => (
                 <button key={l} className={'ghost' + (lang === l ? ' on' : '')} aria-pressed={lang === l} onClick={() => setState((s) => ({ ...s, lang: l }))}>{l.toUpperCase()}</button>

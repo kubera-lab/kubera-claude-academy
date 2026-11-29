@@ -12,7 +12,8 @@ import { LAB2 } from '../data/lab2.js';
 
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// SITE_DIR: проверить собранную копию (например dist/ai-start), а не исходники.
+const root = process.env.SITE_DIR ? path.resolve(process.env.SITE_DIR) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 8765;
 const BASE = `http://127.0.0.1:${PORT}/`;
 const shots = process.env.SHOTS_DIR;
