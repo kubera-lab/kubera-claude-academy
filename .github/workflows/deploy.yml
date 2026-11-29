@@ -48,6 +48,10 @@ jobs:
           npx vite preview --port 4173 --strictPort &
           npx --yes wait-on http://localhost:4173/ --timeout 30000
           npm run e2e
+      - name: KUBERA AI START tests (lessons, Lab, built copy on desktop and phone)
+        run: |
+          (cd ai-start && npm test)
+          SITE_DIR=dist/ai-start node ai-start/tests/e2e.mjs
       - name: Publish to GitHub Pages (gh-pages branch, history kept)
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
