@@ -120,6 +120,11 @@ The live site is served free by **GitHub Pages** from the `gh-pages` branch, whi
 
 Optional second host: `.github/workflows/deploy.yml` checks, builds, runs the end-to-end tests and publishes `dist/` to the Cloudflare Pages project **kubera-claude-academy** (free plan) on every push to `main`. It needs one repository secret, `CLOUDFLARE_API_TOKEN`; without it the job still checks and builds and skips publishing. No paid service is required: all courses work without any AI API, and the tutor function stays a 501 stub.
 
+### Live site check
+
+`node scripts/live-check.mjs [site URL]` opens the **live** site in a real browser as desktop, iPhone and Android: HTTP 200 for the pages and files, the KUBERA Lab, direct lesson links, a quiz, no horizontal scroll, no JavaScript errors, and that an old or wrong address inside the Academy leads to a working page (`public/404.html`). It runs after every publish to GitHub Pages and every day (`.github/workflows/live-check.yml`). A failure opens a GitHub issue with the report; when the site works again, the issue is closed.
+
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and the issue templates (bug, content, tool).

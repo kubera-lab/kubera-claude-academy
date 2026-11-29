@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>KUBERA Academy — переход на нужную страницу</title>
+<script>
+  // GitHub Pages показывает эту страницу для любого несуществующего адреса внутри Академии.
+  // Отправляем человека на ближайшую рабочую страницу и сохраняем #раздел, если он был.
+  (function () {
+    var base = '/kubera-claude-academy/';
+    var p = location.pathname;
+    var i = p.toLowerCase().indexOf(base);
+    if (i < 0) return;
+    var rest = p.slice(i + base.length).toLowerCase();
+    var target = base + (rest.indexOf('ai-start') === 0 || rest.indexOf('aistart') === 0 || rest.indexOf('ai_start') === 0 ? 'ai-start/' : '');
+    location.replace(target + location.hash);
+  })();
+</script>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 32px 16px; background: #fff; color: #1a1a1a; }
+  main { max-width: 560px; margin: 0 auto; }
+  a { color: #0b57d0; }
+  @media (prefers-color-scheme: dark) { body { background: #121212; color: #eee; } a { color: #8ab4f8; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Страница переехала</h1>
+  <p>Откройте школу по прямой ссылке:</p>
+  <ul>
+    <li><a href="/kubera-claude-academy/ai-start/">KUBERA AI START — бесплатная школа ИИ</a></li>
+    <li><a href="/kubera-claude-academy/">KUBERA Claude Academy — все курсы</a></li>
+  </ul>
+  <p lang="en">This page has moved. Use the links above.</p>
+</main>
+</body>
+</html>

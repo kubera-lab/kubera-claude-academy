@@ -5,3 +5,4 @@ e2e/out-*.png
 .wrangler/
 .env*
 public/sql-wasm.wasm
+live-check-report.md
