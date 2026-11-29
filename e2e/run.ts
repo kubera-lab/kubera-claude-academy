@@ -374,7 +374,8 @@ async function answerLesson(p: Page, id: string, mode: 'right' | 'wrong'): Promi
   }
   await m.goto(BASE + '#home');
   await m.getByRole('button', { name: 'Menu' }).click();
-  check('mobile menu opens', (await m.locator('nav.open a').count()) === 5);
+  check('mobile menu opens', (await m.locator('nav.open a').count()) === 6);
+  check('menu links to the KUBERA AI START school', (await m.locator('nav.open a[href="./ai-start/"]').count()) === 1);
   await m.screenshot({ path: 'e2e/out-mobile-home.png' });
   await m.goto(BASE + '#l/sql-1'); await m.screenshot({ path: 'e2e/out-mobile-sql.png', fullPage: true });
   await p.goto(BASE + '#l/web-4'); await p.screenshot({ path: 'e2e/out-desktop-lab.png', fullPage: true });

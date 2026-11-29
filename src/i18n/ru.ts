@@ -229,6 +229,7 @@ export const ru: Record<string, string> = {
   'nav.courses': 'Курсы',
   'nav.search': 'Поиск',
   'nav.about': 'Источники',
+  'nav.aistart': 'Школа AI START',
   'nav.main': 'Главное меню',
   'nav.lang': 'Язык',
   'nav.progress': 'Зачтено {d} из {t} учебных единиц',

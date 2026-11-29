@@ -229,6 +229,7 @@ export const en: Record<string, string> = {
   'nav.courses': 'Courses',
   'nav.search': 'Search',
   'nav.about': 'Sources',
+  'nav.aistart': 'AI START school',
   'nav.main': 'Main',
   'nav.lang': 'Language',
   'nav.progress': '{d} of {t} learning units passed',
