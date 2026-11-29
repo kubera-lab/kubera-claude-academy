@@ -36,7 +36,13 @@ for (const m of root.matchAll(/(?:src|href)="\.\/(assets\/[^"]+)"/g)) {
   ok(`HTTP ${m[1]}`, r.code === 200, `статус ${r.code}`);
 }
 // Старые или неверные адреса внутри Академии ведут на рабочую страницу.
-const r404 = await status(`${BASE}ai-start/lesson-that-does-not-exist?${nc}`);
+// Новый адрес при каждой попытке: сеть GitHub не отдаст старую копию из кэша.
+let r404;
+for (let i = 1; i <= 6; i++) {
+  r404 = await status(`${BASE}ai-start/lesson-that-does-not-exist-${nc}-${i}`);
+  if (/kubera-claude-academy\/ai-start\//.test(r404.text)) break;
+  await new Promise((done) => setTimeout(done, 10000));
+}
 ok('неверный адрес внутри Академии отдаёт страницу перехода', /kubera-claude-academy\/ai-start\//.test(r404.text), `статус ${r404.code}`);
 
 // 2. Уроки открываются в браузере на компьютере, iPhone и Android.
@@ -67,7 +73,7 @@ for (const [label, opts] of profiles) {
     await page.goto(`${BASE}#l/sql-1`, { waitUntil: 'load' });
     await page.locator('main h1').first().waitFor({ timeout: 15000 });
     ok(`${label}: прямая ссылка на урок SQL`, true);
-    await page.goto(`${BASE}ai-start/old-link`, { waitUntil: 'load' });
+    await page.goto(`${BASE}ai-start/old-link-${nc}`, { waitUntil: 'load' });
     await page.waitForURL(/\/ai-start\/(#.*)?$/, { timeout: 15000 });
     ok(`${label}: старый адрес переводит на школу`, true, page.url());
     ok(`${label}: нет ошибок JavaScript`, errors.length === 0, errors.slice(0, 2).join(' | '));

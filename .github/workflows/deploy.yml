@@ -77,8 +77,9 @@ jobs:
           want=$(grep -o 'app.js?v=[0-9a-f]*' dist/ai-start/index.html)
           for i in $(seq 1 30); do
             got=$(curl -s "$base/ai-start/?nc=$GITHUB_SHA-$i" | grep -o 'app.js?v=[0-9a-f]*' || true)
-            echo "try $i: live $got, expected $want"
-            if [ "$got" = "$want" ]; then exit 0; fi
+            miss=$(curl -s "$base/ai-start/missing-$GITHUB_SHA-$i" | grep -c 'kubera-claude-academy/ai-start/' || true)
+            echo "try $i: live $got, expected $want, page for wrong addresses: $miss"
+            if [ "$got" = "$want" ] && [ "$miss" != "0" ]; then exit 0; fi
             sleep 10
           done
           echo "GitHub Pages did not serve the new version in 5 minutes"; exit 1
