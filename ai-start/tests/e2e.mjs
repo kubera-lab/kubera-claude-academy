@@ -138,6 +138,27 @@ for (const [label, ctxOpts] of configs) {
     if (shots) await page.screenshot({ path: `${shots}/${label}-badge.png`, fullPage: true });
   });
 
+  await check(`${label}: симулятор «Исправь запрос»: ошибка, объяснение, верный выбор`, async () => {
+    await page.goto(BASE + '#/c1/c1l10');
+    for (let s = 0; s < 4; s++) await page.getByRole('button', { name: /Дальше/ }).first().click();
+    await page.getByRole('heading', { name: 'Симулятор: исправь запрос' }).waitFor();
+    const items = COURSE1.lessons.find((l) => l.id === 'c1l10').pick.ru.items;
+    const chips = page.locator('.pick .chip');
+    assert.equal(await chips.count(), items.length);
+    const wrongIdx = items.findIndex((x) => !x[1]);
+    await chips.nth(wrongIdx).click();
+    await page.getByRole('button', { name: 'Проверить', exact: true }).click();
+    await page.locator('.pick-wrong').first().waitFor();
+    await page.getByText(/Вернитесь к пунктам/).waitFor();
+    await page.getByRole('button', { name: 'Попробовать снова' }).click();
+    for (let i = 0; i < items.length; i++) if (items[i][1]) await chips.nth(i).click();
+    await page.getByRole('button', { name: 'Проверить', exact: true }).click();
+    await page.getByText(/Теперь ответ конкретный/).waitFor();
+    await noHorizontalScroll(page);
+    if (shots) await page.screenshot({ path: `${shots}/${label}-pick.png`, fullPage: true });
+    await page.goto(BASE + '#/c1');
+  });
+
   await check(`${label}: переключение на английский`, async () => {
     await page.getByRole('button', { name: 'English' }).click();
     await page.getByText('Block 2: Block complete').waitFor();

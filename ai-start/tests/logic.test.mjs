@@ -5,7 +5,7 @@ import { COURSE1 } from '../data/course1.js';
 import { COURSES, BLOCKS } from '../data/courses.js';
 import {
   validateLesson, checkAnswer, parseProgress, emptyProgress, recordAnswer,
-  STORE_KEY, finishLesson, nextLesson, isUnlocked, labResult, LAB_PARTS,
+  STORE_KEY, pickResult, validatePick, finishLesson, nextLesson, isUnlocked, labResult, LAB_PARTS,
 } from '../js/logic.js';
 
 test('в курсе 1 готовы блоки 1–2: десять уроков и 40 вопросов', () => {
@@ -151,4 +151,22 @@ test('лаборатория запросов: чем больше частей,
     assert.notEqual(full.reply, labResult(lang, []).reply);
     assert.ok(full.prompt.length > labResult(lang, []).prompt.length);
   }
+});
+
+test('симулятор «Исправь запрос» в уроке 10: данные собраны, разбор выбора верный', () => {
+  const l = COURSE1.lessons.find((x) => x.id === 'c1l10');
+  assert.deepEqual(validatePick(l), []);
+  const items = l.ru.quiz && l.pick.ru.items;
+  const right = items.map((x, i) => (x[1] ? i : -1)).filter((i) => i >= 0);
+  const full = pickResult(items, right);
+  assert.equal(full.full, true);
+  assert.equal(full.hits, right.length);
+  const noisy = pickResult(items, [...right, items.findIndex((x) => !x[1])]);
+  assert.equal(noisy.full, false);
+  assert.equal(noisy.wrong, 1);
+  assert.equal(pickResult(items, []).hits, 0);
+});
+
+test('у каждого симулятора pick данные верны в обоих языках', () => {
+  for (const l of COURSE1.lessons.filter((x) => x.pick)) assert.deepEqual(validatePick(l), [], l.id);
 });

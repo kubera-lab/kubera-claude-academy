@@ -195,3 +195,10 @@ footer.foot { text-align: center; color: var(--muted); font-size: 14px; padding:
 .block { margin: 28px 0; }
 .block h2 { margin-bottom: 4px; }
 .grid:not(.blocks) { grid-template-columns: 1fr; }
+.pick .btn { margin-top: 12px; }
+.pick-rows { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
+.pick-rows li { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); }
+.pick-rows p { margin: 2px 0 0; }
+.pick-hit, .pick-skipped { background: var(--good-bg); }
+.pick-wrong, .pick-missed { background: var(--bad-bg); }
+.chip:disabled { cursor: default; opacity: .9; }

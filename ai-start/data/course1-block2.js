@@ -448,6 +448,42 @@ export const BLOCK2 = [
   {
     id: 'c1l10', minutes: 9, block: 2,
     key: [1, 0, 3, 2],
+    pick: {
+      ru: {
+        title: 'Симулятор: исправь запрос',
+        intro: 'Плохой запрос ниже даёт общий ответ. Отметьте всё, что реально его улучшит, и нажмите «Проверить»: вы увидите объяснение по каждому пункту.',
+        subjectLabel: 'Плохой запрос:',
+        subject: 'Напиши что-нибудь про безопасность детей в интернете.',
+        itemsLabel: 'Что добавить или изменить:',
+        items: [
+          ['Указать, для кого текст: родители школьников 10–13 лет', true, 'Читатель определяет слова и подробность. Без него текст будет «для всех» и ни для кого.'],
+          ['Задать объём и форму: памятка из 7 коротких пунктов', true, 'Объём и форма позволяют сразу сравнить результат с ожиданием.'],
+          ['Попросить отметить в конце утверждения, которые нужно проверить', true, 'Так цифры и факты не пройдут мимо вас. Проверку всё равно делает человек.'],
+          ['Добавить слово «пожалуйста» три раза', false, 'Вежливость приятна, но новой информации о задаче не добавляет.'],
+          ['Написать весь запрос заглавными буквами', false, 'Регистр букв качество не меняет.'],
+          ['Дописать «сделай максимально хорошо»', false, 'Это снова размытая просьба: модель не знает, что значит «хорошо».'],
+        ],
+        done: 'Ответ модели (пример): «Памятка для родителей школьников 10–13 лет: 1. Договоритесь о правилах экрана... 7. Не доверяйте громким цифрам без источника. Проверить самому: любые числа и ссылки в тексте.» Теперь ответ конкретный, а проверка сомнительного оставлена человеку.',
+        notYet: 'Ответ модели (пример): общий текст «для всех» на целую страницу без структуры, с парой цифр, которые невозможно проверить. Вернитесь к пунктам с пояснениями и попробуйте снова.',
+      },
+      en: {
+        title: 'Simulator: fix the prompt',
+        intro: 'The weak prompt below gives a generic answer. Select everything that would really improve it and press “Check”: you will see an explanation for each item.',
+        subjectLabel: 'Weak prompt:',
+        subject: 'Write something about children’s safety on the internet.',
+        itemsLabel: 'What to add or change:',
+        items: [
+          ['Say who the text is for: parents of children aged 10–13', true, 'The reader decides the words and the level of detail. Without it the text is “for everyone” and so for no one.'],
+          ['Set length and format: a note of 7 short points', true, 'Length and format let you compare the result with your expectation at once.'],
+          ['Ask it to mark at the end the statements that need checking', true, 'That way figures and facts do not slip past you. A person still does the checking.'],
+          ['Add the word “please” three times', false, 'Politeness is nice, but it adds no new information about the task.'],
+          ['Write the whole prompt in capital letters', false, 'Letter case does not change quality.'],
+          ['Add “make it as good as possible”', false, 'That is a vague request again: the model does not know what “good” means.'],
+        ],
+        done: 'Model reply (example): “A note for parents of children aged 10–13: 1. Agree on screen rules... 7. Do not trust striking figures without a source. To check yourself: any numbers and links in the text.” Now the answer is concrete and the doubtful parts are left to a person.',
+        notYet: 'Model reply (example): a generic text “for everyone”, a full page with no structure and a couple of figures that cannot be verified. Go back to the items with explanations and try again.',
+      },
+    },
     ru: {
       title: 'Исправляем плохой ответ и собираем свой шаблон',
       situation: 'Светлана попросила бота подготовить для родительского чата памятку о безопасности в интернете. В ответе красивая фраза: «По данным исследования одного института, 87% детей сталкивались с мошенниками». Светлана не смогла найти такое исследование. Она не стала удалять всю памятку: попросила бота отметить, что в тексте нужно проверить, убрала цифру, а удачный запрос сохранила в заметках для следующего раза.',

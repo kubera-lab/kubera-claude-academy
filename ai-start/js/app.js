@@ -6,7 +6,7 @@ import { LAB2 } from '../data/lab2.js';
 import { UI } from './i18n.js';
 import {
   STORE_KEY, parseProgress, emptyProgress, recordAnswer, finishLesson,
-  nextLesson, isUnlocked, checkAnswer, labResult, LAB_PARTS, LAB_TEXT,
+  nextLesson, isUnlocked, checkAnswer, labResult, LAB_PARTS, LAB_TEXT, pickResult,
 } from './logic.js';
 
 const COURSE_DATA = { c1: COURSE1, k1: LAB1, k2: LAB2 };
@@ -312,10 +312,49 @@ function tryStep(T, lesson, next) {
   return h('section', {},
     h('h1', {}, T.terms ? t().task : t().tryIt),
     lesson.sim === 'promptLab' && promptLab(),
+    lesson.pick && pickSim(lesson.pick[progress.lang]),
     h('p', {}, T.practice),
     promptBox,
     copyBtn,
     nextBtn(next));
+}
+
+/** Симулятор «выбери верное»: отметить пункты, проверить, прочитать объяснение каждого. */
+function pickSim(d) {
+  const chosen = new Set();
+  const out = h('div', { class: 'lab-out', 'aria-live': 'polite' });
+  const chips = d.items.map(([text], i) => {
+    const b = h('button', {
+      class: 'chip', type: 'button', 'aria-pressed': 'false',
+      onclick: () => {
+        if (b.disabled) return;
+        if (chosen.has(i)) chosen.delete(i); else chosen.add(i);
+        b.setAttribute('aria-pressed', String(chosen.has(i)));
+      },
+    }, text);
+    return b;
+  });
+  const check = h('button', { class: 'btn primary', type: 'button', onclick: () => {
+    const r = pickResult(d.items, [...chosen]);
+    chips.forEach((c) => { c.disabled = true; });
+    check.hidden = true;
+    const label = { hit: t().pickHit, missed: t().pickMissed, wrong: t().pickWrong, skipped: t().pickSkipped };
+    out.replaceChildren(
+      h('p', {}, h('strong', {}, t().pickScore(r.hits, r.total, r.wrong))),
+      h('ul', { class: 'pick-rows' }, r.rows.map((row) => h('li', { class: `pick-${row.status}` }, h('strong', {}, label[row.status] + ' '), row.text, h('p', { class: 'muted small' }, row.why)))),
+      h('p', { class: 'bubble ai' }, r.full ? d.done : d.notYet),
+      h('button', { class: 'btn', type: 'button', onclick: () => { chosen.clear(); chips.forEach((c) => { c.disabled = false; c.setAttribute('aria-pressed', 'false'); }); check.hidden = false; out.replaceChildren(); } }, t().pickAgain));
+  } }, t().pickCheck);
+  return h('div', { class: 'lab pick' },
+    h('h2', {}, d.title),
+    h('p', { class: 'honest' }, t().pickHonest),
+    h('p', {}, d.intro),
+    h('p', { class: 'muted' }, d.subjectLabel),
+    h('p', { class: 'bubble me' }, d.subject),
+    h('p', { class: 'muted' }, d.itemsLabel),
+    h('div', { class: 'chips' }, chips),
+    check,
+    out);
 }
 
 function promptLab() {
