@@ -23,7 +23,7 @@ export const BLOCKS = [
   { n: 5, ready: true, from: 21, to: 25,
     title: { ru: 'Цифровая безопасность', en: 'Digital safety' },
     sub: { ru: 'Персональные данные, мошенничество, дипфейки, конфиденциальность', en: 'Personal data, scams, deepfakes, privacy' } },
-  { n: 6, ready: false, from: 26, to: 30,
+  { n: 6, ready: true, from: 26, to: 30,
     title: { ru: 'ИИ для работы', en: 'AI for work' },
     sub: { ru: 'Письма, документы, таблицы, анализ информации, рабочие задачи', en: 'Emails, documents, tables, analysing information, work tasks' } },
   { n: 7, ready: false, from: 31, to: 35,

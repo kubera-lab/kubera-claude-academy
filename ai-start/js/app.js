@@ -1,13 +1,13 @@
 // Интерфейс школы: главная, список уроков, урок по шагам, повтор ошибок.
-import { COURSES, LAB_COURSES, BLOCKS } from '../data/courses.js?v=c428161b11';
-import { COURSE1 } from '../data/course1.js?v=c428161b11';
-import { LAB1 } from '../data/lab1.js?v=c428161b11';
-import { LAB2 } from '../data/lab2.js?v=c428161b11';
-import { UI } from './i18n.js?v=c428161b11';
+import { COURSES, LAB_COURSES, BLOCKS } from '../data/courses.js?v=e28127abf3';
+import { COURSE1 } from '../data/course1.js?v=e28127abf3';
+import { LAB1 } from '../data/lab1.js?v=e28127abf3';
+import { LAB2 } from '../data/lab2.js?v=e28127abf3';
+import { UI } from './i18n.js?v=e28127abf3';
 import {
   STORE_KEY, parseProgress, emptyProgress, recordAnswer, finishLesson,
   nextLesson, isUnlocked, checkAnswer, labResult, LAB_PARTS, LAB_TEXT, pickResult,
-} from './logic.js?v=c428161b11';
+} from './logic.js?v=e28127abf3';
 
 const COURSE_DATA = { c1: COURSE1, k1: LAB1, k2: LAB2 };
 const ALL_META = [...COURSES, ...LAB_COURSES];
