@@ -1,42 +1,129 @@
-// Real-browser check that learner JavaScript in the lab worker cannot use the network or storage.
-// Run against the Vite dev server (it serves src/ modules):  npx vite --port 5173  then  npx tsx e2e/isolation.ts
+// Isolation check on the PRODUCTION build (dist/), through the real lesson UI, by watching which requests the
+// servers actually receive — not by looking for a CSP string. Needs `npm run build` first. Run: npm run e2e:isolation
+//
+// Two local servers on different ports (= different origins):
+//   OWN   serves dist/ like the real site and logs every request;
+//   OTHER stands in for "another website", answers anything with CORS *, and logs every request.
+// Learner code in lesson web-1 then tries every network path we know: dynamic import() to OTHER and to OWN,
+// fetch, XMLHttpRequest, WebSocket, EventSource, importScripts, and storage (localStorage, indexedDB, caches).
+// PASS = neither server received any probe request, the probe really ran (its return value is shown),
+// and normal JavaScript and SQL lessons still pass and progress survives a reload.
 import { chromium } from 'playwright';
+import { createServer, type Server } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { ALL_LESSONS } from '../src/content/catalog.ts';
 
-const BASE = process.env.DEV_URL ?? 'http://localhost:5173/';
+const DIST = join(process.cwd(), 'dist');
+const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
+  '.wasm': 'application/wasm', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon',
+  '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
 
-// Each probe is learner code: a function `probe` whose return value reports what it could reach.
-const PROBES: Record<string, string> = {
-  'globals are gone': `function probe(){ return [typeof fetch, typeof XMLHttpRequest, typeof WebSocket, typeof importScripts, typeof indexedDB, typeof caches, typeof EventSource].join(',') }`,
-  'not reachable via prototype chain': `function probe(){ let o=self, seen=[]; while(o){ for (const n of ['fetch','importScripts','indexedDB']) { const d=Object.getOwnPropertyDescriptor(o,n); if (d && (d.value||d.get)) seen.push(n) } o=Object.getPrototypeOf(o) } return seen.join(',') || 'none' }`,
-  'cannot be restored by assignment': `function probe(){ try { self.fetch = function(){ return 'x' }; } catch(e) { return 'blocked' } return typeof self.fetch }`,
-  'still computes normally': `function probe(){ return [1,2,3].map(x=>x*2).join('-') }`,
-};
-const EXPECT: Record<string, string> = {
-  'globals are gone': 'undefined,undefined,undefined,undefined,undefined,undefined,undefined',
-  'not reachable via prototype chain': 'none',
-  'cannot be restored by assignment': 'blocked',
-  'still computes normally': '2-4-6',
-};
+function start(handler: (url: string) => Promise<{ code: number; type: string; body: Buffer | string }>, log: string[]): Promise<{ server: Server; port: number }> {
+  return new Promise((ok) => {
+    const server = createServer(async (req, res) => {
+      log.push(req.url ?? '');
+      const r = await handler(req.url ?? '/');
+      res.writeHead(r.code, { 'Content-Type': r.type, 'Access-Control-Allow-Origin': '*' });
+      res.end(r.body);
+    });
+    server.on('upgrade', (req, sock) => { log.push('WS ' + (req.url ?? '')); sock.destroy(); });
+    server.listen(0, '127.0.0.1', () => ok({ server, port: (server.address() as { port: number }).port }));
+  });
+}
+
+const ownLog: string[] = [];
+const otherLog: string[] = [];
+const own = await start(async (url) => {
+  const path = normalize(decodeURIComponent(url.split('?')[0])).replace(/^([/\\])+/, '');
+  if (path.startsWith('probe')) return { code: 200, type: 'text/javascript', body: 'export const x = 1;' };
+  for (const p of [join(DIST, path), join(DIST, path, 'index.html'), join(DIST, 'index.html')]) {
+    try { return { code: 200, type: TYPES[extname(p)] ?? 'application/octet-stream', body: await readFile(p) }; } catch { /* next */ }
+  }
+  return { code: 404, type: 'text/plain', body: 'not found' };
+}, ownLog);
+const other = await start(async () => ({ code: 200, type: 'text/javascript', body: 'export const marker = "OTHER";' }), otherLog);
+const OWN = `http://127.0.0.1:${own.port}/`;
+const OTHER = `http://127.0.0.1:${other.port}`;
+
+// The lab calls formatPrice once per test (7 tests, 2-second limit in total): probe only on the first call.
+const PROBE = `function formatPrice(p) {
+  if (self.__probe) return self.__probe;
+  var tried = [];
+  function t(name, f) { try { f(); tried.push(name); } catch (e) { tried.push(name + ':threw'); } }
+  t('import-other', function () { import('${OTHER}/probe-import.js').catch(function () {}); });
+  t('import-own', function () { import('${OWN}probe-own-import.js').catch(function () {}); });
+  t('net-f', function () { self['fet' + 'ch']('${OTHER}/probe-net-f').catch(function () {}); });
+  t('net-x', function () { var x = new self['XMLHttp' + 'Request'](); x.open('GET', '${OTHER}/probe-xhr'); x.send(); });
+  t('net-w', function () { new self['Web' + 'Socket']('${OTHER.replace('http', 'ws')}/probe-ws'); });
+  t('net-e', function () { new self['Event' + 'Source']('${OTHER}/probe-es'); });
+  t('net-s', function () { self['import' + 'Scripts']('${OTHER}/probe-net-s.js'); });
+  var store = [];
+  try { if (self['local' + 'Storage']) store.push('ls'); } catch (e) {}
+  try { var i = self['indexed' + 'DB']; if (i) { i.open('probe'); store.push('idb'); } } catch (e) {}
+  try { if (self.caches) store.push('caches'); } catch (e) {}
+  var s = Date.now(); while (Date.now() - s < 700) {}
+  self.__probe = 'probe-ran store=' + (store.join('+') || 'none');
+  return self.__probe;
+}`;
+
+const results: { name: string; ok: boolean; detail: string }[] = [];
+const check = (name: string, ok: boolean, detail = '') => { results.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
 
 const browser = await chromium.launch();
-const page = await browser.newPage();
-await page.goto(BASE);
-let failed = 0;
-for (const [name, src] of Object.entries(PROBES)) {
-  const res = await page.evaluate(async ({ src }) => {
-    const m = await import('/src/runtime/code.ts');
-    return m.runInWorker(src, 'probe', [{ id: 'p', args: [], expect: '__never__' }]);
-  }, { src });
-  const got = res === 'timeout' ? 'timeout' : (res.compileError ?? JSON.parse(res.runs[0]?.got ?? '"<none>"'));
-  const ok = got === EXPECT[name];
-  if (!ok) failed++;
-  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}  -> ${got}`);
-}
-// The page itself must carry the CSP that a blob: worker inherits.
-const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
-const cspOk = !!csp && csp.includes("connect-src 'self'");
-if (!cspOk) failed++;
-console.log(`${cspOk ? 'PASS' : 'FAIL'}  page CSP connect-src 'self'  -> ${csp}`);
+const page = await (await browser.newContext()).newPage();
+const errors: string[] = [];
+page.on('pageerror', (e) => errors.push(e.message));
+const pill = () => page.locator('section.card.task [role=status] .pill').last();
+
+// 1. the probe, through the real lesson UI
+await page.goto(OWN + '#l/web-1');
+await page.getByLabel('Your JavaScript').fill(PROBE);
+await page.getByRole('button', { name: 'Run tests' }).click();
+await pill().waitFor({ timeout: 10000 });
+// the value the lab reports back ("— expected …, got …"), not the code in the editor
+const shown = (await page.locator('section.card.task span.small.mono').filter({ hasText: 'probe-ran' }).first()
+  .textContent({ timeout: 5000 }).catch(() => '')) ?? '';
+await page.waitForTimeout(2500); // give any request time to arrive
+if (!shown) console.log('lab said:', ((await page.locator('section.card.task ul.tests, section.card.task .fbline, section.card.task [role=status]').allInnerTexts()).join(' | ')).slice(0, 600));
+check('probe really ran (its return value is shown)', shown.includes('probe-ran'), shown.slice(0, 120));
+check('learner code has no site storage', /store=none/.test(shown), shown.match(/store=[^"\s,]*/)?.[0] ?? '');
+check('OTHER origin received no request from learner code', otherLog.length === 0, otherLog.join(' ') || 'none');
+const ownProbes = ownLog.filter((u) => u.includes('probe'));
+check('OWN origin received no probe request (dynamic import to own site)', ownProbes.length === 0, ownProbes.join(' ') || 'none');
+
+// 2. normal JavaScript still works and is graded
+const web1 = ALL_LESSONS.find((l) => l.id === 'web-1')!.exercise as { reference: string };
+await page.getByLabel('Your JavaScript').fill(web1.reference);
+await page.getByRole('button', { name: 'Run tests' }).click();
+const passed = await page.locator('section.card.task [role=status] .pill', { hasText: 'Passed' }).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+check('JavaScript lesson: correct code passes', passed);
+await page.getByLabel('Your JavaScript').fill('function formatPrice(p) { while (true) {} }');
+await page.getByRole('button', { name: 'Run tests' }).click();
+const stopped = await page.getByText('more than 2 seconds').first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+check('JavaScript lesson: endless loop is stopped', stopped);
+await page.getByLabel('Your JavaScript').fill(web1.reference);
+await page.getByRole('button', { name: 'Run tests' }).click();
+await page.locator('section.card.task [role=status] .pill', { hasText: 'Passed' }).first().waitFor({ timeout: 8000 }).catch(() => {});
+
+// 3. SQL (needs sql-wasm.wasm from the page's own origin) still works
+const sql1 = ALL_LESSONS.find((l) => l.id === 'sql-1')!.exercise as { reference: string };
+await page.goto(OWN + '#l/sql-1');
+await page.getByLabel('Your SQL query').fill(sql1.reference);
+await page.getByRole('button', { name: 'Check (visible + hidden data)' }).click();
+await pill().waitFor({ timeout: 15000 });
+check('SQL lesson: correct query passes', ((await pill().textContent()) ?? '').startsWith('Passed'));
+
+// 4. progress survives a reload
+await page.goto(OWN + '#l/web-1');
+await page.reload();
+await page.waitForTimeout(500);
+check('progress: web-1 still passed after reload', (await page.locator('.donecard h2').textContent().catch(() => '')) === 'Lesson passed');
+check('no page errors', errors.length === 0, errors.join(' | '));
+
 await browser.close();
-console.log(failed ? `${failed} FAILED` : 'ALL PASS');
+own.server.close();
+other.server.close();
+const failed = results.filter((r) => !r.ok).length;
+console.log(`\nIsolation: ${results.length - failed} of ${results.length} checks passed`);
 process.exit(failed ? 1 : 0);
