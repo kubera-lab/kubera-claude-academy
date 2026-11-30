@@ -157,3 +157,44 @@ export function labResult(lang, chosen) {
   const prompt = [T.base, ...used.map((p) => T.parts[p])].join(' ');
   return { prompt, reply: T.replies[labLevel(used)], score: used.length, max: LAB_PARTS.length };
 }
+
+// ---------- Симулятор «выбери верное» (pick) ----------
+// Один движок для симуляторов во всех блоках: ученик отмечает пункты, нажимает «Проверить» и получает объяснение по каждому.
+// data.items: [[текст, верный?, объяснение], ...]. Ответы подготовлены заранее, это не настоящая нейросеть.
+
+/** Разбор выбора. chosen — массив номеров отмеченных пунктов. */
+export function pickResult(items, chosen) {
+  const set = new Set(chosen);
+  const rows = items.map(([text, ok, why], i) => {
+    const picked = set.has(i);
+    const status = ok ? (picked ? 'hit' : 'missed') : (picked ? 'wrong' : 'skipped');
+    return { i, text, ok, why, picked, status };
+  });
+  const total = items.filter((it) => it[1]).length;
+  const hits = rows.filter((r) => r.status === 'hit').length;
+  const wrong = rows.filter((r) => r.status === 'wrong').length;
+  return { rows, total, hits, wrong, full: hits === total && wrong === 0 };
+}
+
+/** Проверка, что данные симулятора собраны правильно в обоих языках. */
+export function validatePick(lesson) {
+  const errors = [];
+  const P = lesson.pick;
+  if (!P) return errors;
+  for (const lang of ['ru', 'en']) {
+    const d = P[lang];
+    if (!d) { errors.push(`${lesson.id}/pick: нет языка ${lang}`); continue; }
+    for (const f of ['title', 'intro', 'subjectLabel', 'subject', 'itemsLabel', 'done', 'notYet']) if (!d[f]) errors.push(`${lesson.id}/pick/${lang}: пустое поле ${f}`);
+    if (!Array.isArray(d.items) || d.items.length < 5 || d.items.length > 8) errors.push(`${lesson.id}/pick/${lang}: нужно 5–8 пунктов`);
+    else {
+      if (d.items.filter((x) => x[1]).length < 2) errors.push(`${lesson.id}/pick/${lang}: мало верных пунктов`);
+      if (d.items.filter((x) => !x[1]).length < 2) errors.push(`${lesson.id}/pick/${lang}: мало неверных пунктов`);
+      d.items.forEach((x, i) => { if (!x[0] || !x[2] || typeof x[1] !== 'boolean') errors.push(`${lesson.id}/pick/${lang}/${i}: неполный пункт`); });
+    }
+  }
+  if (P.ru && P.en && P.ru.items && P.en.items) {
+    if (P.ru.items.length !== P.en.items.length) errors.push(`${lesson.id}/pick: число пунктов RU и EN разное`);
+    else P.ru.items.forEach((x, i) => { if (x[1] !== P.en.items[i][1]) errors.push(`${lesson.id}/pick/${i}: верность в RU и EN разная`); });
+  }
+  return errors;
+}

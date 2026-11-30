@@ -1,29 +1,37 @@
-// Список курсов школы. Открыт только курс 1, остальные помечены «скоро».
+// Курс для начинающих один: c1 «Основы ИИ». Он растёт по блокам: 8 блоков по 5 уроков = 40 уроков.
+// Старые адреса уроков (#/c1/c1l1 ... #/c1/c1l5) и ключ прогресса не меняются.
 export const COURSES = [
   { id: 'c1', icon: '👋', open: true,
     title: { ru: 'Основы ИИ', en: 'AI fundamentals' },
-    sub: { ru: 'Как устроен ИИ, где ему можно доверять и как ставить задачу', en: 'How AI works, when to trust it and how to ask' } },
-  { id: 'c2', icon: '💬', open: false,
-    title: { ru: 'Работа с запросами', en: 'Working with prompts' },
-    sub: { ru: 'Запросы, которые дают результат', en: 'Requests that get results' } },
-  { id: 'c3', icon: '🏠', open: false,
-    title: { ru: 'ИИ в повседневных задачах', en: 'AI for everyday tasks' },
-    sub: { ru: 'Планы, покупки, обучение, переводы', en: 'Plans, shopping, learning, translation' } },
-  { id: 'c4', icon: '🔍', open: false,
-    title: { ru: 'Проверка фактов', en: 'Fact-checking' },
-    sub: { ru: 'Галлюцинации, источники, фейки', en: 'Hallucinations, sources, fakes' } },
-  { id: 'c5', icon: '🛡️', open: false,
+    sub: { ru: 'Один курс с нуля: от первого запроса до личного ИИ-помощника. 8 блоков по 5 уроков, прогресс сохраняется', en: 'One course from zero: from your first prompt to a personal AI assistant. 8 blocks of 5 lessons, progress is saved' } },
+];
+
+// Блоки курса c1. ready: true — уроки блока уже есть; false — блок в плане.
+export const BLOCKS = [
+  { n: 1, ready: true, from: 1, to: 5,
+    title: { ru: 'Основы ИИ', en: 'AI basics' },
+    sub: { ru: 'Что такое ИИ, где ему можно доверять, первый рабочий запрос', en: 'What AI is, when to trust it, your first working prompt' } },
+  { n: 2, ready: true, from: 6, to: 10,
+    title: { ru: 'Работа с искусственным интеллектом', en: 'Working with AI' },
+    sub: { ru: 'Ясная задача, контекст, пример и формат, уточнение, исправление ответа', en: 'A clear task, context, example and format, refining, fixing an answer' } },
+  { n: 3, ready: false, from: 11, to: 15,
+    title: { ru: 'ИИ в повседневной жизни', en: 'AI in everyday life' },
+    sub: { ru: 'Обучение, переводы, путешествия, покупки, бытовые задачи', en: 'Learning, translation, travel, shopping, household tasks' } },
+  { n: 4, ready: false, from: 16, to: 20,
+    title: { ru: 'Проверка информации', en: 'Checking information' },
+    sub: { ru: 'Источники, факты, цифры, галлюцинации, недостоверная информация', en: 'Sources, facts, numbers, hallucinations, unreliable information' } },
+  { n: 5, ready: false, from: 21, to: 25,
     title: { ru: 'Цифровая безопасность', en: 'Digital safety' },
-    sub: { ru: 'Личные данные, мошенничество, дипфейки', en: 'Personal data, scams, deepfakes' } },
-  { id: 'c6', icon: '💼', open: false,
+    sub: { ru: 'Персональные данные, мошенничество, дипфейки, конфиденциальность', en: 'Personal data, scams, deepfakes, privacy' } },
+  { n: 6, ready: false, from: 26, to: 30,
     title: { ru: 'ИИ для работы', en: 'AI for work' },
-    sub: { ru: 'Письма, документы, таблицы', en: 'Emails, documents, tables' } },
-  { id: 'c7', icon: '🎨', open: false,
+    sub: { ru: 'Письма, документы, таблицы, анализ информации, рабочие задачи', en: 'Emails, documents, tables, analysing information, work tasks' } },
+  { n: 7, ready: false, from: 31, to: 35,
     title: { ru: 'ИИ для творчества', en: 'AI for creative work' },
-    sub: { ru: 'Тексты, картинки и идеи', en: 'Texts, pictures and ideas' } },
-  { id: 'c8', icon: '🤝', open: false,
-    title: { ru: 'Личный ИИ-ассистент', en: 'Your own AI assistant' },
-    sub: { ru: 'Постоянные инструкции под ваши задачи', en: 'Standing instructions for your tasks' } },
+    sub: { ru: 'Тексты, изображения, идеи, презентации, создание контента', en: 'Texts, images, ideas, presentations, creating content' } },
+  { n: 8, ready: false, from: 36, to: 40,
+    title: { ru: 'Личный ИИ-помощник', en: 'Your personal AI assistant' },
+    sub: { ru: 'Персональные инструкции, память, организация задач, свой помощник', en: 'Personal instructions, memory, organising tasks, your own assistant' } },
 ];
 
 // «Лаборатория KUBERA»: отдельный раздел. Технологии на обезличенных примерах из проектов KUBERA (учебная мебельная фабрика, помощник Замбала).

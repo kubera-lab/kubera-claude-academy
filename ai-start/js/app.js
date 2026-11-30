@@ -1,13 +1,13 @@
 // Интерфейс школы: главная, список уроков, урок по шагам, повтор ошибок.
-import { COURSES, LAB_COURSES } from '../data/courses.js?v=82084e25dd';
-import { COURSE1 } from '../data/course1.js?v=82084e25dd';
-import { LAB1 } from '../data/lab1.js?v=82084e25dd';
-import { LAB2 } from '../data/lab2.js?v=82084e25dd';
-import { UI } from './i18n.js?v=82084e25dd';
+import { COURSES, LAB_COURSES, BLOCKS } from '../data/courses.js?v=1900a09f5c';
+import { COURSE1 } from '../data/course1.js?v=1900a09f5c';
+import { LAB1 } from '../data/lab1.js?v=1900a09f5c';
+import { LAB2 } from '../data/lab2.js?v=1900a09f5c';
+import { UI } from './i18n.js?v=1900a09f5c';
 import {
   STORE_KEY, parseProgress, emptyProgress, recordAnswer, finishLesson,
-  nextLesson, isUnlocked, checkAnswer, labResult, LAB_PARTS, LAB_TEXT,
-} from './logic.js?v=82084e25dd';
+  nextLesson, isUnlocked, checkAnswer, labResult, LAB_PARTS, LAB_TEXT, pickResult,
+} from './logic.js?v=1900a09f5c';
 
 const COURSE_DATA = { c1: COURSE1, k1: LAB1, k2: LAB2 };
 const ALL_META = [...COURSES, ...LAB_COURSES];
@@ -90,22 +90,20 @@ function homeView() {
       h('p', { class: 'lead' }, t().heroText),
       h('a', { class: 'btn primary big', href: `#/c1/${target}` }, anyDone ? t().cont : t().start),
     ),
+    h('dl', { class: 'who' },
+      h('div', {}, h('dt', {}, t().whoFor), h('dd', {}, t().whoForText)),
+      h('div', {}, h('dt', {}, t().whoLearn), h('dd', {}, t().whoLearnText)),
+      h('div', {}, h('dt', {}, t().whoNext), h('dd', {}, t().whoNextText))),
     h('h2', {}, t().courses),
     h('ol', { class: 'grid' },
-      COURSES.map((c, i) => {
-        const inner = [
-          h('span', { class: 'num' }, String(i + 1).padStart(2, '0')),
-          h('strong', {}, c.title[progress.lang]),
-          h('span', { class: 'muted' }, c.sub[progress.lang]),
-          c.open
-            ? h('span', { class: 'pill' }, `${countDone(c.id)}/${COURSE_DATA[c.id].lessons.length}`)
-            : h('span', { class: 'pill soon' }, t().soon),
-        ];
-        return h('li', {}, c.open
-          ? h('a', { class: 'card', href: `#/${c.id}` }, inner)
-          : h('div', { class: 'card off', 'aria-disabled': 'true' }, inner));
-      }),
+      COURSES.map((c) => h('li', {}, h('a', { class: 'card', href: `#/${c.id}` },
+        h('strong', {}, c.title[progress.lang]),
+        h('span', { class: 'muted' }, c.sub[progress.lang]),
+        h('span', { class: 'pill' }, `${countDone(c.id)}/${COURSE_DATA[c.id].lessons.length}`)))),
     ),
+    h('h2', {}, t().blocksTitle),
+    h('p', { class: 'muted' }, t().blocksHint),
+    blocksGrid(),
     h('h2', {}, t().labSection),
     h('p', { class: 'muted' }, t().labSectionText),
     h('ol', { class: 'labgrid' },
@@ -117,6 +115,26 @@ function homeView() {
     ),
   );
 }
+function blockLessons(n) { return COURSE1.lessons.filter((l) => l.block === n); }
+function blockDone(n) { const ls = blockLessons(n); return ls.length > 0 && ls.every((l) => progress.done[l.id]); }
+
+/** Карточки 8 блоков курса: готовые ведут к первому непройденному уроку блока, остальные «В плане». */
+function blocksGrid() {
+  return h('ol', { class: 'grid blocks' }, BLOCKS.map((b) => {
+    const ls = blockLessons(b.n);
+    const done = ls.filter((l) => progress.done[l.id]).length;
+    const first = ls.find((l) => !progress.done[l.id]) || ls[0];
+    const inner = [
+      h('span', { class: 'num' }, `${t().blockN(b.n)} · ${t().lessonsRange(b.from, b.to)}`),
+      h('strong', {}, b.title[progress.lang]),
+      h('span', { class: 'muted' }, b.sub[progress.lang]),
+      b.ready ? h('span', { class: 'pill' }, blockDone(b.n) ? `✓ ${t().blockDone}` : `${done}/${ls.length}`) : h('span', { class: 'pill soon' }, t().planned),
+    ];
+    if (!b.ready) return h('li', {}, h('div', { class: 'card off', 'aria-disabled': 'true' }, inner));
+    return h('li', {}, h('a', { class: 'card', href: isUnlocked(progress, COURSE1.lessons, first.id) ? `#/c1/${first.id}` : '#/c1' }, inner));
+  }));
+}
+
 function totalScore(course) { return course.lessons.reduce((n, l) => n + ((progress.scores || {})[l.id] || 0), 0); }
 function countDone(cid) { return COURSE_DATA[cid].lessons.filter((l) => progress.done[l.id]).length; }
 
@@ -125,33 +143,60 @@ function courseView(cid) {
   const course = COURSE_DATA[cid];
   const meta = ALL_META.find((c) => c.id === cid);
   const isLab = LAB_COURSES.includes(meta);
-  const all = course.lessons.every((l) => progress.done[l.id]);
+  const isProgram = cid === 'c1';
+  // Значок «курс пройден» только когда пройдены все 40 уроков программы. Для готовых блоков есть значок блока.
+  const all = !isProgram ? course.lessons.every((l) => progress.done[l.id]) : false;
   const mistakes = progress.mistakes.filter((m) => m.startsWith(cid));
+  const lessonItem = (l, i) => {
+    const open = isUnlocked(progress, course.lessons, l.id);
+    const inner = [
+      h('span', { class: 'lnum' + (progress.done[l.id] ? ' done' : ''), 'aria-hidden': 'true' }, progress.done[l.id] ? '✓' : String(i + 1)),
+      h('span', { class: 'ltitle' }, L(l).title),
+      h('span', { class: 'muted small' }, progress.done[l.id]
+        ? t().scoreShort((progress.scores || {})[l.id] ?? 0, l.key.length)
+        : open ? `${l.minutes} ${t().min}` : t().lockedShort),
+    ];
+    return h('li', {}, open
+      ? h('a', { class: 'lesson', href: `#/${cid}/${l.id}` }, inner)
+      : h('div', { class: 'lesson off', title: t().locked, 'aria-disabled': 'true' }, inner, h('span', { class: 'sr' }, t().locked)));
+  };
+  const blockSections = () => BLOCKS.map((b) => {
+    const ls = course.lessons.filter((l) => l.block === b.n);
+    const score = ls.reduce((n, l) => n + ((progress.scores || {})[l.id] || 0), 0);
+    return h('section', { class: 'block' },
+      h('h2', {}, `${t().blockN(b.n)}. ${b.title[progress.lang]}`),
+      h('p', { class: 'muted small' }, `${t().lessonsRange(b.from, b.to)} · ${b.sub[progress.lang]}`),
+      !b.ready
+        ? h('p', { class: 'pill soon' }, t().planned)
+        : [
+            blockDone(b.n) && h('div', { class: 'badge', role: 'status' },
+              h('span', { class: 'check', 'aria-hidden': 'true' }, '✓'),
+              h('div', {}, h('strong', {}, `${t().blockN(b.n)}: ${t().blockDone}`), h('p', { class: 'muted' }, t().blockDoneText(score, ls.reduce((n, l) => n + l.key.length, 0))))),
+            h('ol', { class: 'lessons', start: String(b.from) }, ls.map((l) => lessonItem(l, course.lessons.indexOf(l)))),
+          ]);
+  });
   page('#/',
     h('p', { class: 'eyebrow' }, isLab ? t().labSection : t().courseN(COURSES.indexOf(meta) + 1)),
     h('h1', {}, meta.title[progress.lang]),
     h('p', { class: 'lead' }, meta.sub[progress.lang]),
+    isProgram && h('p', { class: 'muted' }, t().progressLine(countDone(cid), course.lessons.length, BLOCKS[BLOCKS.length - 1].to)),
     all && h('div', { class: 'badge', role: 'status' },
       h('span', { class: 'check', 'aria-hidden': 'true' }, '✓'),
       h('div', {}, h('strong', {}, t().badge), h('p', { class: 'muted' }, t().badgeText(totalScore(course), course.lessons.reduce((n, l) => n + l.key.length, 0))))),
-    h('ol', { class: 'lessons' },
-      course.lessons.map((l, i) => {
-        const open = isUnlocked(progress, course.lessons, l.id);
-        const inner = [
-          h('span', { class: 'lnum' + (progress.done[l.id] ? ' done' : ''), 'aria-hidden': 'true' }, progress.done[l.id] ? '✓' : String(i + 1)),
-          h('span', { class: 'ltitle' }, L(l).title),
-          h('span', { class: 'muted small' }, progress.done[l.id]
-            ? t().scoreShort((progress.scores || {})[l.id] ?? 0, l.key.length)
-            : open ? `${l.minutes} ${t().min}` : t().lockedShort),
-        ];
-        return h('li', {}, open
-          ? h('a', { class: 'lesson', href: `#/${cid}/${l.id}` }, inner)
-          : h('div', { class: 'lesson off', title: t().locked, 'aria-disabled': 'true' }, inner, h('span', { class: 'sr' }, t().locked)));
-      }),
-    ),
+    isProgram ? blockSections() : h('ol', { class: 'lessons' }, course.lessons.map(lessonItem)),
     mistakes.length > 0 && h('a', { class: 'btn', href: `#/${cid}/review` }, t().review(mistakes.length)),
     isLab && learnedView(course),
+    isProgram && glossaryView(course),
   );
+}
+
+/** Словарь терминов из пройденных уроков курса c1 (у уроков 1–5 терминов нет, они появляются с блока 2). */
+function glossaryView(course) {
+  const done = course.lessons.filter((l) => progress.done[l.id] && L(l).terms);
+  const n = done.reduce((a, l) => a + L(l).terms.length, 0);
+  return h('section', { class: 'learned' },
+    h('h2', {}, t().glossaryOnly(n)),
+    n === 0 ? h('p', { class: 'muted' }, t().glossaryEmpty) : termsTable(done.flatMap((l) => L(l).terms)));
 }
 
 /** Результат обучения: пройденные направления и словарь терминов из пройденных уроков. */
@@ -267,10 +312,49 @@ function tryStep(T, lesson, next) {
   return h('section', {},
     h('h1', {}, T.terms ? t().task : t().tryIt),
     lesson.sim === 'promptLab' && promptLab(),
+    lesson.pick && pickSim(lesson.pick[progress.lang]),
     h('p', {}, T.practice),
     promptBox,
     copyBtn,
     nextBtn(next));
+}
+
+/** Симулятор «выбери верное»: отметить пункты, проверить, прочитать объяснение каждого. */
+function pickSim(d) {
+  const chosen = new Set();
+  const out = h('div', { class: 'lab-out', 'aria-live': 'polite' });
+  const chips = d.items.map(([text], i) => {
+    const b = h('button', {
+      class: 'chip', type: 'button', 'aria-pressed': 'false',
+      onclick: () => {
+        if (b.disabled) return;
+        if (chosen.has(i)) chosen.delete(i); else chosen.add(i);
+        b.setAttribute('aria-pressed', String(chosen.has(i)));
+      },
+    }, text);
+    return b;
+  });
+  const check = h('button', { class: 'btn primary', type: 'button', onclick: () => {
+    const r = pickResult(d.items, [...chosen]);
+    chips.forEach((c) => { c.disabled = true; });
+    check.hidden = true;
+    const label = { hit: t().pickHit, missed: t().pickMissed, wrong: t().pickWrong, skipped: t().pickSkipped };
+    out.replaceChildren(
+      h('p', {}, h('strong', {}, t().pickScore(r.hits, r.total, r.wrong))),
+      h('ul', { class: 'pick-rows' }, r.rows.map((row) => h('li', { class: `pick-${row.status}` }, h('strong', {}, label[row.status] + ' '), row.text, h('p', { class: 'muted small' }, row.why)))),
+      h('p', { class: 'bubble ai' }, r.full ? d.done : d.notYet),
+      h('button', { class: 'btn', type: 'button', onclick: () => { chosen.clear(); chips.forEach((c) => { c.disabled = false; c.setAttribute('aria-pressed', 'false'); }); check.hidden = false; out.replaceChildren(); } }, t().pickAgain));
+  } }, t().pickCheck);
+  return h('div', { class: 'lab pick' },
+    h('h2', {}, d.title),
+    h('p', { class: 'honest' }, t().pickHonest),
+    h('p', {}, d.intro),
+    h('p', { class: 'muted' }, d.subjectLabel),
+    h('p', { class: 'bubble me' }, d.subject),
+    h('p', { class: 'muted' }, d.itemsLabel),
+    h('div', { class: 'chips' }, chips),
+    check,
+    out);
 }
 
 function promptLab() {
