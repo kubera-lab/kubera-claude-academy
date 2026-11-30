@@ -77,7 +77,7 @@ Platform features: course catalogue, interactive lessons, labs, knowledge checks
 
 - Multiple choice and labelling: fixed answer keys. The explanation for a wrong answer appears after the second attempt, so guessing is not rewarded.
 - Written evidence: must be a real sentence (6+ words, real words, not repeated) that names the compared field or the risk.
-- JavaScript labs: code runs for real in a disposable Web Worker (2-second limit, no network or storage APIs) against visible and hidden tests.
+- JavaScript labs: code runs for real in a disposable Web Worker (2-second limit) against visible and hidden tests. Network and storage APIs (`fetch`, `XMLHttpRequest`, `WebSocket`, `importScripts`, `indexedDB`, `caches` and similar) are removed inside the worker before learner code runs and cannot be restored, and the page's Content-Security-Policy (`connect-src 'self'`) blocks requests to other sites. The source-text check in the grader is only a teaching hint, not the security boundary. This is defence in depth for a learning site, not a sandbox for hostile code.
 - SQL labs: queries run in SQLite compiled to WebAssembly ([sql.js](https://github.com/sql-js/sql.js), MIT) on a visible and a hidden dataset; hard-coded answers fail. Only one read query (SELECT/WITH) is allowed.
 - A pass belongs to the exact answer and content version that were graded. Editing passed work removes the pass until it is checked again.
 - Tasks that cannot be judged objectively are marked "needs human review" and are never counted as passed.
