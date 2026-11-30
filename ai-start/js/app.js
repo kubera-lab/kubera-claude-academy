@@ -3,10 +3,13 @@ import { COURSES, LAB_COURSES, BLOCKS } from '../data/courses.js';
 import { COURSE1 } from '../data/course1.js';
 import { LAB1 } from '../data/lab1.js';
 import { LAB2 } from '../data/lab2.js';
+import { EXAM, EXAM_PASS } from '../data/exam.js';
+import { FINAL_TASK } from '../data/final-task.js';
 import { UI } from './i18n.js';
 import {
   STORE_KEY, parseProgress, emptyProgress, recordAnswer, finishLesson,
   nextLesson, isUnlocked, checkAnswer, labResult, LAB_PARTS, LAB_TEXT, pickResult,
+  examUnlocked, finishExam, setPractice, certificateReady, cleanName,
 } from './logic.js';
 
 const COURSE_DATA = { c1: COURSE1, k1: LAB1, k2: LAB2 };
@@ -145,7 +148,7 @@ function courseView(cid) {
   const isLab = LAB_COURSES.includes(meta);
   const isProgram = cid === 'c1';
   // Значок «курс пройден» только когда пройдены все 40 уроков программы. Для готовых блоков есть значок блока.
-  const all = !isProgram ? course.lessons.every((l) => progress.done[l.id]) : false;
+  const all = course.lessons.every((l) => progress.done[l.id]);
   const mistakes = progress.mistakes.filter((m) => m.startsWith(cid));
   const lessonItem = (l, i) => {
     const open = isUnlocked(progress, course.lessons, l.id);
@@ -186,8 +189,27 @@ function courseView(cid) {
     isProgram ? blockSections() : h('ol', { class: 'lessons' }, course.lessons.map(lessonItem)),
     mistakes.length > 0 && h('a', { class: 'btn', href: `#/${cid}/review` }, t().review(mistakes.length)),
     isLab && learnedView(course),
+    isProgram && examPanel(course),
     isProgram && glossaryView(course),
   );
+}
+
+/** Итог курса: экзамен, практическое задание, сертификат. */
+function examPanel(course) {
+  const open = examUnlocked(progress, course.lessons);
+  const e = progress.exam;
+  const total = EXAM.key.length;
+  const taskDone = e ? e.practice.filter(Boolean).length : 0;
+  return h('section', { class: 'learned', id: 'finish' },
+    h('h2', {}, t().examSection),
+    !open
+      ? h('p', { class: 'muted' }, t().examLocked)
+      : h('div', { class: 'finish' },
+          h('a', { class: 'btn primary', href: '#/c1/exam' }, t().examOpen),
+          h('p', { class: 'muted small' }, t().examOpenText(EXAM_PASS, total, e ? e.best : 0, !!(e && e.passed))),
+          h('a', { class: 'btn', href: '#/c1/final' }, t().taskOpen),
+          h('p', { class: 'muted small' }, t().taskProgress(taskDone, FINAL_TASK.ru.items.length)),
+          h('a', { class: 'btn', href: '#/c1/certificate' }, t().certOpen)));
 }
 
 /** Словарь терминов из пройденных уроков курса c1 (у уроков 1–5 терминов нет, они появляются с блока 2). */
@@ -394,7 +416,7 @@ function promptLab() {
 }
 
 /** Один вопрос. onDone(trueЕслиВерноСПервогоРаза). Неверный ответ можно исправить. */
-function quizStep(lesson, qi, onDone, extraTitle) {
+function quizStep(lesson, qi, onDone, extraTitle, record = true) {
   const T = L(lesson);
   const q = T.quiz[qi];
   const qid = `${lesson.id}:${qi}`;
@@ -410,11 +432,11 @@ function quizStep(lesson, qi, onDone, extraTitle) {
       // Ошибка → вопрос в список повторения. Верно с первого раза → убираем из списка.
       // Верно, но со второй попытки → вопрос остаётся в списке, чтобы повторить позже.
       if (!r.ok) {
-        progress = recordAnswer(progress, qid, false);
+        if (record) progress = recordAnswer(progress, qid, false);
         e.currentTarget.classList.add('bad'); e.currentTarget.disabled = true;
         fb.replaceChildren(h('p', { class: 'bad-t' }, h('strong', {}, t().wrong + ' '), r.why));
       } else {
-        if (tries === 1) progress = recordAnswer(progress, qid, true);
+        if (tries === 1 && record) progress = recordAnswer(progress, qid, true);
         e.currentTarget.classList.add('good');
         opts.forEach((o) => { o.disabled = true; });
         fb.replaceChildren(h('p', { class: 'good-t' }, h('strong', {}, t().right + ' '), r.why.replace(/^(Верно|Correct)[.!]\s*/, '')));
@@ -444,6 +466,75 @@ function resultStep(cid, course, lesson, firstTry, total) {
     nxt && h('a', { class: 'btn', href: `#/${cid}` }, t().toCourse));
 }
 
+// ---------- Итоговый экзамен, практическое задание, сертификат ----------
+function lockedFinish(text) {
+  page('#/c1', h('h1', {}, t().examSection), h('p', { class: 'lead' }, text), h('a', { class: 'btn primary big', href: '#/c1' }, t().toCourse));
+}
+
+function examView() {
+  if (!examUnlocked(progress, COURSE1.lessons)) return lockedFinish(t().examLocked);
+  const total = EXAM.key.length;
+  let qi = 0; let firstTry = 0;
+  const draw = () => {
+    if (qi >= total) {
+      progress = finishExam(progress, firstTry, total, EXAM_PASS); save();
+      const ok = firstTry >= EXAM_PASS;
+      page('#/c1', h('p', { class: 'eyebrow' }, t().examTitle),
+        h('h1', {}, ok ? t().examPass : t().examFail),
+        h('p', { class: 'score', id: 'exam-score' }, t().examResult(firstTry, total, EXAM_PASS)),
+        !ok && h('p', { class: 'lead' }, t().examFailText),
+        ok ? h('a', { class: 'btn primary big', href: '#/c1/final' }, t().examToTask)
+           : h('button', { class: 'btn primary big', type: 'button', onclick: () => { qi = 0; firstTry = 0; draw(); } }, t().examRetry),
+        h('a', { class: 'btn', href: '#/c1' }, t().toCourse));
+      return;
+    }
+    page('#/c1', h('p', { class: 'muted' }, t().examHint),
+      quizStep(EXAM, qi, (right) => { if (right) firstTry++; qi++; draw(); }, `${t().examTitle} · ${t().question} ${qi + 1} ${t().of} ${total}`, false));
+  };
+  draw();
+}
+
+function finalView() {
+  if (!examUnlocked(progress, COURSE1.lessons)) return lockedFinish(t().examLocked);
+  if (!progress.exam || !progress.exam.passed) return lockedFinish(t().taskNeedExam);
+  const F = FINAL_TASK[progress.lang];
+  const n = F.items.length;
+  const status = h('p', { class: 'muted', 'aria-live': 'polite' });
+  const btn = h('a', { class: 'btn primary big', href: '#/c1/certificate', hidden: true }, t().taskToCert);
+  const refresh = () => {
+    const done = progress.exam.practice.slice(0, n).filter(Boolean).length;
+    status.textContent = done === n ? F.done : `${t().taskProgress(done, n)}. ${t().taskLeft}`;
+    btn.hidden = done !== n;
+  };
+  const items = F.items.map((text, i) => {
+    const box = h('input', { type: 'checkbox', id: `task${i}`, onchange: (ev) => { progress = setPractice(progress, i, ev.target.checked, n); save(); refresh(); } });
+    box.checked = !!progress.exam.practice[i];
+    return h('li', {}, h('label', { for: `task${i}` }, box, ' ', text));
+  });
+  page('#/c1', h('h1', {}, F.title), h('p', { class: 'lead' }, F.intro), h('ul', { class: 'task' }, items), status, btn,
+    h('a', { class: 'btn', href: '#/c1' }, t().toCourse));
+  refresh();
+}
+
+function certificateView() {
+  if (!certificateReady(progress, COURSE1.lessons, FINAL_TASK.ru.items.length)) return lockedFinish(t().certNeed);
+  const e = progress.exam;
+  const nameEl = h('p', { class: 'cert-name', id: 'cert-name' }, e.name || t().certNameEmpty);
+  const input = h('input', { type: 'text', id: 'cert-input', maxlength: '60', placeholder: t().certNamePlaceholder, value: e.name || '', autocomplete: 'off',
+    oninput: (ev) => { const v = cleanName(ev.target.value); progress = { ...progress, exam: { ...progress.exam, name: v } }; save(); nameEl.textContent = v || t().certNameEmpty; } });
+  page('#/c1', h('h1', { class: 'noprint' }, t().certOpen),
+    h('div', { class: 'noprint form' }, h('label', { for: 'cert-input' }, t().certNameLabel), input),
+    h('section', { class: 'cert', 'aria-label': t().certHeading },
+      h('p', { class: 'eyebrow' }, 'KUBERA'),
+      h('h2', {}, t().certHeading),
+      h('p', { class: 'cert-course' }, `«${t().certCourse}»`),
+      h('p', {}, t().certPrefix), nameEl,
+      h('p', {}, t().certBody(e.best, e.total, e.when || '')),
+      h('p', { class: 'cert-note' }, t().certDisclaimer)),
+    h('button', { class: 'btn primary big noprint', type: 'button', onclick: () => window.print() }, t().certPrint),
+    h('a', { class: 'btn noprint', href: '#/c1' }, t().toCourse));
+}
+
 // ---------- Повтор ошибок ----------
 function reviewView(cid) {
   const course = COURSE_DATA[cid];
@@ -466,6 +557,9 @@ function render() {
   const [cid, sub] = parts;
   if (!COURSE_DATA[cid]) { location.hash = '#/'; return; }
   if (!sub) return courseView(cid);
+  if (cid === 'c1' && sub === 'exam') return examView();
+  if (cid === 'c1' && sub === 'final') return finalView();
+  if (cid === 'c1' && sub === 'certificate') return certificateView();
   if (sub === 'review') return reviewView(cid);
   return lessonView(cid, sub);
 }

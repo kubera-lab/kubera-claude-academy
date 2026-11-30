@@ -48,7 +48,7 @@ export function validateLesson(lesson) {
 export const STORE_KEY = 'kubera-ai-start.v1';
 
 export function emptyProgress() {
-  return { lang: null, done: {}, mistakes: [], last: null, stars: {}, scores: {}, when: {} };
+  return { lang: null, done: {}, mistakes: [], last: null, stars: {}, scores: {}, when: {}, exam: null };
 }
 
 /** Безопасно разобрать сохранённый прогресс. Любой мусор → пустой прогресс. */
@@ -65,6 +65,7 @@ export function parseProgress(raw) {
       stars: p.stars && typeof p.stars === 'object' ? p.stars : e.stars,
       scores: p.scores && typeof p.scores === 'object' ? p.scores : e.scores,
       when: p.when && typeof p.when === 'object' ? p.when : e.when,
+      exam: parseExam(p.exam),
     };
   } catch {
     return emptyProgress();
@@ -198,3 +199,46 @@ export function validatePick(lesson) {
   }
   return errors;
 }
+
+// ---------- Итоговый экзамен и сертификат ----------
+// exam: { best: лучший результат (число верных ответов с первой попытки), total, passed, when, practice: пункты практического задания (true/false) }
+
+function parseExam(x) {
+  if (!x || typeof x !== 'object') return null;
+  const n = (v) => (Number.isInteger(v) && v >= 0 && v <= 1000 ? v : 0);
+  return {
+    best: n(x.best), total: n(x.total), passed: x.passed === true,
+    when: typeof x.when === 'string' ? x.when.slice(0, 10) : null,
+    practice: Array.isArray(x.practice) ? x.practice.map((v) => v === true).slice(0, 10) : [],
+    name: typeof x.name === 'string' ? x.name.slice(0, 60) : '',
+  };
+}
+
+/** Экзамен открывается, когда пройдены все уроки курса. */
+export function examUnlocked(progress, lessons) { return lessons.length > 0 && lessons.every((l) => progress.done[l.id]); }
+
+/** Итог экзамена: зачёт при score >= pass. */
+export function examPassed(score, pass) { return score >= pass; }
+
+/** Записать результат экзамена. Лучший результат сохраняется, зачёт не отбирается. date — YYYY-MM-DD. */
+export function finishExam(progress, score, total, pass, date = new Date().toISOString().slice(0, 10)) {
+  const prev = progress.exam || { best: 0, total, passed: false, when: null, practice: [], name: '' };
+  const passed = prev.passed || examPassed(score, pass);
+  return { ...progress, exam: { ...prev, best: Math.max(prev.best, score), total, passed, when: prev.passed ? prev.when : (passed ? date : prev.when) } };
+}
+
+/** Отметить пункт итогового практического задания. */
+export function setPractice(progress, index, value, count) {
+  const prev = progress.exam || { best: 0, total: 0, passed: false, when: null, practice: [], name: '' };
+  const practice = Array.from({ length: count }, (_, i) => (i === index ? !!value : !!prev.practice[i]));
+  return { ...progress, exam: { ...prev, practice } };
+}
+
+/** Сертификат выдаётся, если все уроки пройдены, экзамен сдан и все пункты практического задания отмечены. */
+export function certificateReady(progress, lessons, practiceCount) {
+  const e = progress.exam;
+  return examUnlocked(progress, lessons) && !!e && e.passed && e.practice.length >= practiceCount && e.practice.slice(0, practiceCount).every(Boolean);
+}
+
+/** Имя на сертификате: только текст, лишние пробелы убираем, не длиннее 60 знаков. */
+export function cleanName(s) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, 60); }
