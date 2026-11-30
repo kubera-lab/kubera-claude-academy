@@ -2,9 +2,10 @@
 // Структура урока: ситуация из жизни → суть (3–4 тезиса) → разбор «слабо / сильно» → практика → проверка → итоги.
 // key — номера правильных ответов (с 0) для вопросов урока. Одинаковы для обоих языков.
 
-import { BLOCK2 } from './course1-block2.js?v=8c238911ad';
-import { BLOCK3 } from './course1-block3.js?v=8c238911ad';
-import { BLOCK4 } from './course1-block4.js?v=8c238911ad';
+import { BLOCK2 } from './course1-block2.js?v=c428161b11';
+import { BLOCK3 } from './course1-block3.js?v=c428161b11';
+import { BLOCK4 } from './course1-block4.js?v=c428161b11';
+import { BLOCK5 } from './course1-block5.js?v=c428161b11';
 
 // Уроки 1–5 (блок 1) записаны здесь. Остальные блоки — в отдельных файлах и добавляются в конец списка.
 const BLOCK1 = [
@@ -477,5 +478,5 @@ const BLOCK1 = [
 // Один курс «Основы ИИ» из 40 уроков в 8 блоках. Блок задаётся полем block (блок 1 — уроки 1–5).
 export const COURSE1 = {
   id: 'c1',
-  lessons: [...BLOCK1.map((l) => ({ block: 1, ...l })), ...BLOCK2, ...BLOCK3, ...BLOCK4],
+  lessons: [...BLOCK1.map((l) => ({ block: 1, ...l })), ...BLOCK2, ...BLOCK3, ...BLOCK4, ...BLOCK5],
 };
