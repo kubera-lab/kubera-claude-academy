@@ -1,11 +1,11 @@
 // Runs learner JavaScript for real, inside a disposable Web Worker with a time limit.
 // The worker has no access to the page, cookies or local storage, and is terminated after each run.
-// Network and storage isolation is enforced in two layers, not by the source-text check in grade.ts:
-//  1. lockDownWorkerScope() runs inside the worker before any learner code and removes network/storage
-//     APIs (fetch, XMLHttpRequest, WebSocket, importScripts, indexedDB, ...) from the worker global and
-//     its prototypes as non-configurable, so learner code cannot restore them;
-//  2. index.html sets a Content-Security-Policy with connect-src 'self', which a blob: worker inherits,
-//     so even an API that slipped through cannot reach another origin.
+// Network and storage isolation is enforced by the browser, not by the source-text check in grade.ts:
+//  1. the worker is started inside a disposable sandboxed iframe (opaque origin) whose own policy is
+//     LEARNER_CSP (default-src 'none'); the blob: worker inherits it, so no request of any kind can leave,
+//     including dynamic import() to this site or another one (found by GPT's review of PR #28);
+//  2. lockDownWorkerScope() also removes network/storage APIs inside the worker (defence in depth).
+// e2e/isolation.ts checks this on the production build by watching which requests servers actually receive.
 import { evaluateCode, type CodeRun, type CodeTest } from '../engine/grade.ts';
 
 /** Globals a learner's code must not reach inside the worker. */
@@ -44,19 +44,63 @@ lockDownWorkerScope(self, ${JSON.stringify(BLOCKED_WORKER_GLOBALS)});
 const evaluateCode = ${evaluateCode.toString()};
 self.onmessage = (e) => { const d = e.data; self.postMessage(evaluateCode(d.src, d.fnName, d.tests)); };`;
 
-export function runInWorker(src: string, fnName: string, tests: CodeTest[], timeoutMs = 2000): Promise<{ compileError?: string; runs: CodeRun[] } | 'timeout'> {
+/**
+ * Policy for the learner's context only. The page keeps its own, looser policy (it must load its scripts and
+ * sql-wasm.wasm). default-src 'none' closes every network path, including dynamic import() and importScripts to
+ * this site or any other, fetch/XHR/WebSocket/EventSource; blob: is needed to start the worker, 'unsafe-eval'
+ * for evaluateCode (new Function).
+ */
+export const LEARNER_CSP = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:";
+
+// A disposable sandboxed frame (opaque origin: no cookies, localStorage, indexedDB of the site) with LEARNER_CSP.
+// It starts a blob: worker, which inherits the frame's policy, and passes the result back to the page.
+const FRAME_HTML = `<!doctype html><meta http-equiv="Content-Security-Policy" content="${LEARNER_CSP}"><script>
+addEventListener('message', function (e) {
+  if (e.source !== parent) return;
+  var d = e.data, w;
+  var reply = function (result) { parent.postMessage({ nonce: d.nonce, result: result }, '*'); };
+  try { w = new Worker(URL.createObjectURL(new Blob([d.workerSrc], { type: 'text/javascript' }))); }
+  catch (err) { reply({ compileError: 'runner blocked: ' + (err && err.message), runs: [] }); return; }
+  w.onmessage = function (m) { reply(m.data); };
+  w.onerror = function (m) { m.preventDefault(); reply({ compileError: m.message || 'error', runs: [] }); };
+  w.postMessage(d.payload);
+});
+<\/script>`;
+
+type RunResult = { compileError?: string; runs: CodeRun[] } | 'timeout';
+
+export function runInWorker(src: string, fnName: string, tests: CodeTest[], timeoutMs = 2000): Promise<RunResult> {
   return new Promise((resolve) => {
-    const url = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' }));
-    const w = new Worker(url);
-    const done = (v: { compileError?: string; runs: CodeRun[] } | 'timeout') => {
+    const nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    const frame = document.createElement('iframe');
+    frame.setAttribute('sandbox', 'allow-scripts'); // no allow-same-origin: opaque origin, no site storage
+    frame.setAttribute('aria-hidden', 'true');
+    frame.tabIndex = -1;
+    frame.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden';
+    frame.srcdoc = FRAME_HTML;
+    let finished = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const done = (v: RunResult) => {
+      if (finished) return;
+      finished = true;
       clearTimeout(timer);
-      w.terminate();
-      URL.revokeObjectURL(url);
+      clearTimeout(guard);
+      window.removeEventListener('message', onMsg);
+      frame.remove(); // discarding the frame terminates its worker (also an endless loop)
       resolve(v);
     };
-    const timer = setTimeout(() => done('timeout'), timeoutMs);
-    w.onmessage = (e) => done(e.data);
-    w.onerror = (e) => { e.preventDefault(); done({ compileError: e.message || 'error', runs: [] }); };
-    w.postMessage({ src, fnName, tests: tests.map(({ id, args, expect, tol }) => ({ id, args, expect, tol })) });
+    const onMsg = (e: MessageEvent) => {
+      if (e.source === frame.contentWindow && e.data && e.data.nonce === nonce) done(e.data.result as RunResult);
+    };
+    const guard = setTimeout(() => done('timeout'), timeoutMs + 5000); // frame never loaded
+    window.addEventListener('message', onMsg);
+    frame.addEventListener('load', () => {
+      timer = setTimeout(() => done('timeout'), timeoutMs);
+      frame.contentWindow?.postMessage({
+        nonce, workerSrc: WORKER_SRC,
+        payload: { src, fnName, tests: tests.map(({ id, args, expect, tol }) => ({ id, args, expect, tol })) },
+      }, '*');
+    }, { once: true });
+    document.body.appendChild(frame);
   });
 }
