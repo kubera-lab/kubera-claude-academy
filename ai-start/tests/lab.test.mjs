@@ -8,9 +8,9 @@ const ALL = LABS.flatMap((c) => c.lessons);
 import { LAB_COURSES, COURSES } from '../data/courses.js';
 import { validateLesson, checkAnswer, finishLesson, emptyProgress, parseProgress } from '../js/logic.js';
 
-test('лаборатория: отдельный раздел, курсы k1 и k2 открыты, основные 8 курсов не тронуты', () => {
+test('лаборатория: отдельный раздел, курсы k1 и k2 открыты, главный курс c1 один', () => {
   assert.deepEqual(LAB_COURSES.map((c) => c.id), ['k1', 'k2']);
-  assert.equal(COURSES.length, 8);
+  assert.deepEqual(COURSES.map((c) => c.id), ['c1']);
   assert.ok(LAB_COURSES.every((c) => c.title.ru && c.title.en && c.sub.ru && c.sub.en));
 });
 

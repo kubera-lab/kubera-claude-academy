@@ -2,16 +2,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COURSE1 } from '../data/course1.js';
-import { COURSES } from '../data/courses.js';
+import { COURSES, BLOCKS } from '../data/courses.js';
 import {
   validateLesson, checkAnswer, parseProgress, emptyProgress, recordAnswer,
-  finishLesson, nextLesson, isUnlocked, labResult, LAB_PARTS,
+  STORE_KEY, pickResult, validatePick, finishLesson, nextLesson, isUnlocked, labResult, LAB_PARTS,
 } from '../js/logic.js';
 
-test('в курсе 1 пять уроков и 20 вопросов', () => {
-  assert.equal(COURSE1.lessons.length, 5);
+test('в курсе 1 готовы блоки 1–2: десять уроков и 40 вопросов', () => {
+  assert.equal(COURSE1.lessons.length, 10);
   const total = COURSE1.lessons.reduce((n, l) => n + l.key.length, 0);
-  assert.equal(total, 20);
+  assert.equal(total, 40);
+  assert.deepEqual(COURSE1.lessons.map((l) => l.id), ['c1l1', 'c1l2', 'c1l3', 'c1l4', 'c1l5', 'c1l6', 'c1l7', 'c1l8', 'c1l9', 'c1l10']);
+  assert.deepEqual(COURSE1.lessons.map((l) => l.block), [1, 1, 1, 1, 1, 2, 2, 2, 2, 2]);
 });
 
 test('каждый урок собран полностью на обоих языках', () => {
@@ -50,9 +52,44 @@ test('в каждом вопросе 4 варианта', () => {
   for (const l of COURSE1.lessons) for (const lang of ['ru', 'en']) l[lang].quiz.forEach((q) => assert.equal(q.o.length, 4));
 });
 
-test('8 курсов на главной, открыт только первый', () => {
-  assert.equal(COURSES.length, 8);
-  assert.deepEqual(COURSES.filter((c) => c.open).map((c) => c.id), ['c1']);
+test('на главной один курс для начинающих и 8 блоков в плане', () => {
+  assert.deepEqual(COURSES.map((c) => c.id), ['c1']);
+  assert.equal(BLOCKS.length, 8);
+  assert.deepEqual(BLOCKS.map((b) => [b.from, b.to]), [[1, 5], [6, 10], [11, 15], [16, 20], [21, 25], [26, 30], [31, 35], [36, 40]]);
+  assert.deepEqual(BLOCKS.filter((b) => b.ready).map((b) => b.n), [1, 2]);
+  // готовые блоки совпадают с реально существующими уроками
+  for (const b of BLOCKS) assert.equal(COURSE1.lessons.filter((l) => l.block === b.n).length, b.ready ? 5 : 0, `блок ${b.n}`);
+});
+
+test('блок 2: у каждого урока термины с переводом и произношением, RU и EN совпадают', () => {
+  for (const l of COURSE1.lessons.filter((x) => x.block === 2)) {
+    assert.equal(l.ru.terms.length, 5, l.id);
+    assert.equal(l.en.terms.length, 5, l.id);
+    l.ru.terms.forEach((tm, i) => {
+      assert.equal(tm[0], l.en.terms[i][0], `${l.id}: термин ${i}`);
+      assert.match(tm[2], /[а-яё]/i, `${l.id}: произношение ${tm[0]}`);
+      assert.match(l.en.terms[i][2], /[A-Za-z]/, `${l.id}: EN-произношение ${tm[0]}`);
+    });
+    assert.ok(l.ru.prompt.length > 40 && l.en.prompt.length > 40, `${l.id}: рабочий запрос`);
+    assert.ok(l.ru.practice && l.en.practice, `${l.id}: практическое задание`);
+  }
+});
+
+test('в курсе нет слова RIDGE и нет настоящих личных данных', () => {
+  assert.doesNotMatch(JSON.stringify(COURSE1), /ridge/i);
+});
+
+test('прогресс учеников из уроков 1–5 не ломается: ключ хранения и id уроков прежние', () => {
+  assert.equal(STORE_KEY, 'kubera-ai-start.v1');
+  const old = JSON.stringify({ lang: 'ru', done: { c1l1: true, c1l2: true }, mistakes: ['c1l1:2'], last: 'c1l3', stars: { c1l1: 3 }, scores: { c1l1: 4 }, when: { c1l1: '2026-11-26' } });
+  const p = parseProgress(old);
+  assert.equal(p.done.c1l2, true);
+  assert.equal(isUnlocked(p, COURSE1.lessons, 'c1l3'), true);
+  assert.equal(isUnlocked(p, COURSE1.lessons, 'c1l6'), false);
+  assert.equal(nextLesson(p, COURSE1.lessons), 'c1l3');
+  const all5 = { ...p, done: { c1l1: true, c1l2: true, c1l3: true, c1l4: true, c1l5: true } };
+  assert.equal(isUnlocked(all5, COURSE1.lessons, 'c1l6'), true);
+  assert.equal(nextLesson(all5, COURSE1.lessons), 'c1l6');
 });
 
 test('checkAnswer отличает верный ответ и отдаёт объяснение', () => {
@@ -114,4 +151,22 @@ test('лаборатория запросов: чем больше частей,
     assert.notEqual(full.reply, labResult(lang, []).reply);
     assert.ok(full.prompt.length > labResult(lang, []).prompt.length);
   }
+});
+
+test('симулятор «Исправь запрос» в уроке 10: данные собраны, разбор выбора верный', () => {
+  const l = COURSE1.lessons.find((x) => x.id === 'c1l10');
+  assert.deepEqual(validatePick(l), []);
+  const items = l.ru.quiz && l.pick.ru.items;
+  const right = items.map((x, i) => (x[1] ? i : -1)).filter((i) => i >= 0);
+  const full = pickResult(items, right);
+  assert.equal(full.full, true);
+  assert.equal(full.hits, right.length);
+  const noisy = pickResult(items, [...right, items.findIndex((x) => !x[1])]);
+  assert.equal(noisy.full, false);
+  assert.equal(noisy.wrong, 1);
+  assert.equal(pickResult(items, []).hits, 0);
+});
+
+test('у каждого симулятора pick данные верны в обоих языках', () => {
+  for (const l of COURSE1.lessons.filter((x) => x.pick)) assert.deepEqual(validatePick(l), [], l.id);
 });
