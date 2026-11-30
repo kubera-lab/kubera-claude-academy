@@ -202,3 +202,4 @@ footer.foot { text-align: center; color: var(--muted); font-size: 14px; padding:
 .pick-hit, .pick-skipped { background: var(--good-bg); }
 .pick-wrong, .pick-missed { background: var(--bad-bg); }
 .chip:disabled { cursor: default; opacity: .9; }
+[hidden] { display: none !important; }

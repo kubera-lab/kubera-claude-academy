@@ -8,12 +8,13 @@ import {
   STORE_KEY, pickResult, validatePick, finishLesson, nextLesson, isUnlocked, labResult, LAB_PARTS,
 } from '../js/logic.js';
 
-test('в курсе 1 готовы блоки 1–2: десять уроков и 40 вопросов', () => {
-  assert.equal(COURSE1.lessons.length, 10);
+test('в курсе 1 по 5 уроков и 20 вопросов на каждый готовый блок', () => {
+  const ready = BLOCKS.filter((b) => b.ready).length;
+  assert.equal(COURSE1.lessons.length, ready * 5);
   const total = COURSE1.lessons.reduce((n, l) => n + l.key.length, 0);
-  assert.equal(total, 40);
-  assert.deepEqual(COURSE1.lessons.map((l) => l.id), ['c1l1', 'c1l2', 'c1l3', 'c1l4', 'c1l5', 'c1l6', 'c1l7', 'c1l8', 'c1l9', 'c1l10']);
-  assert.deepEqual(COURSE1.lessons.map((l) => l.block), [1, 1, 1, 1, 1, 2, 2, 2, 2, 2]);
+  assert.equal(total, ready * 20);
+  assert.deepEqual(COURSE1.lessons.map((l) => l.id), COURSE1.lessons.map((_, i) => `c1l${i + 1}`));
+  assert.deepEqual(COURSE1.lessons.map((l) => l.block), COURSE1.lessons.map((_, i) => Math.floor(i / 5) + 1));
 });
 
 test('каждый урок собран полностью на обоих языках', () => {
@@ -56,13 +57,15 @@ test('на главной один курс для начинающих и 8 б�
   assert.deepEqual(COURSES.map((c) => c.id), ['c1']);
   assert.equal(BLOCKS.length, 8);
   assert.deepEqual(BLOCKS.map((b) => [b.from, b.to]), [[1, 5], [6, 10], [11, 15], [16, 20], [21, 25], [26, 30], [31, 35], [36, 40]]);
-  assert.deepEqual(BLOCKS.filter((b) => b.ready).map((b) => b.n), [1, 2]);
+  // готовые блоки идут подряд с первого
+  const readyN = BLOCKS.filter((b) => b.ready).map((b) => b.n);
+  assert.deepEqual(readyN, readyN.map((_, i) => i + 1));
   // готовые блоки совпадают с реально существующими уроками
   for (const b of BLOCKS) assert.equal(COURSE1.lessons.filter((l) => l.block === b.n).length, b.ready ? 5 : 0, `блок ${b.n}`);
 });
 
-test('блок 2: у каждого урока термины с переводом и произношением, RU и EN совпадают', () => {
-  for (const l of COURSE1.lessons.filter((x) => x.block === 2)) {
+test('блоки 2 и дальше: у каждого урока термины с переводом и произношением, RU и EN совпадают', () => {
+  for (const l of COURSE1.lessons.filter((x) => x.block >= 2)) {
     assert.equal(l.ru.terms.length, 5, l.id);
     assert.equal(l.en.terms.length, 5, l.id);
     l.ru.terms.forEach((tm, i) => {
