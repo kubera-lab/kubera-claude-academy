@@ -2,13 +2,13 @@
 // Структура урока: ситуация из жизни → суть (3–4 тезиса) → разбор «слабо / сильно» → практика → проверка → итоги.
 // key — номера правильных ответов (с 0) для вопросов урока. Одинаковы для обоих языков.
 
-import { BLOCK2 } from './course1-block2.js?v=f82bd619d7';
-import { BLOCK3 } from './course1-block3.js?v=f82bd619d7';
-import { BLOCK4 } from './course1-block4.js?v=f82bd619d7';
-import { BLOCK5 } from './course1-block5.js?v=f82bd619d7';
-import { BLOCK6 } from './course1-block6.js?v=f82bd619d7';
-import { BLOCK7 } from './course1-block7.js?v=f82bd619d7';
-import { BLOCK8 } from './course1-block8.js?v=f82bd619d7';
+import { BLOCK2 } from './course1-block2.js?v=0ac61cd40d';
+import { BLOCK3 } from './course1-block3.js?v=0ac61cd40d';
+import { BLOCK4 } from './course1-block4.js?v=0ac61cd40d';
+import { BLOCK5 } from './course1-block5.js?v=0ac61cd40d';
+import { BLOCK6 } from './course1-block6.js?v=0ac61cd40d';
+import { BLOCK7 } from './course1-block7.js?v=0ac61cd40d';
+import { BLOCK8 } from './course1-block8.js?v=0ac61cd40d';
 
 // Уроки 1–5 (блок 1) записаны здесь. Остальные блоки — в отдельных файлах и добавляются в конец списка.
 const BLOCK1 = [
