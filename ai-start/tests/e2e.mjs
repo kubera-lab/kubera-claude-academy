@@ -50,6 +50,7 @@ async function passLesson(page, lesson, { wrongFirst = false } = {}) {
   await page.getByRole('heading', { name: /Главное из урока|Key takeaways/ }).waitFor();
 }
 
+const LAST_BLOCK = Math.max(...COURSE1.lessons.map((l) => l.block));
 const browser = await chromium.launch();
 const configs = [
   ['desktop', { viewport: { width: 1280, height: 860 }, locale: 'ru-RU' }],
@@ -68,8 +69,8 @@ for (const [label, ctxOpts] of configs) {
     await page.getByRole('heading', { level: 1 }).waitFor();
     assert.equal(await page.locator('.grid:not(.blocks) a.card').count(), 1);
     assert.equal(await page.locator('.blocks li').count(), 8);
-    assert.equal(await page.locator('.blocks a.card').count(), 2);
-    assert.equal(await page.locator('.blocks .card.off').count(), 6);
+    assert.equal(await page.locator('.blocks a.card').count(), LAST_BLOCK);
+    assert.equal(await page.locator('.blocks .card.off').count(), 8 - LAST_BLOCK);
     await page.getByText('Кому подходит').waitFor();
     assert.equal(await page.locator('.labgrid a.card').count(), 2);
     await noHorizontalScroll(page);
@@ -113,7 +114,7 @@ for (const [label, ctxOpts] of configs) {
     await page.waitForFunction(() => location.hash === '#/c1');
   });
 
-  await check(`${label}: все 10 уроков, значок блоков и словарь терминов`, async () => {
+  await check(`${label}: все готовые уроки, значок блока и словарь терминов`, async () => {
     for (const l of COURSE1.lessons.slice(1)) {
       await page.goto(BASE + `#/c1/${l.id}`);
       if (l.sim === 'promptLab') {
@@ -130,38 +131,39 @@ for (const [label, ctxOpts] of configs) {
       await passLesson(page, l);
     }
     await page.goto(BASE + '#/c1');
-    await page.getByText('Блок 2: Блок пройден').waitFor();
-    assert.equal(await page.getByText(/Курс пройден/).count(), 0, 'значок курса не должен выдаваться за 10 уроков из 40');
-    assert.equal(await page.locator('.block .pill.soon').count(), 6);
+    await page.getByText(`Блок ${LAST_BLOCK}: Блок пройден`).waitFor();
+    assert.equal(await page.getByText(/Курс пройден/).count(), 0, 'значок курса не выдаётся, пока не пройдены все 40 уроков');
+    assert.equal(await page.locator('.block .pill.soon').count(), 8 - LAST_BLOCK);
     const nTerms = COURSE1.lessons.reduce((a, l) => a + (l.ru.terms ? l.ru.terms.length : 0), 0);
     assert.equal(await page.locator('section.learned .terms tbody tr').count(), nTerms);
     if (shots) await page.screenshot({ path: `${shots}/${label}-badge.png`, fullPage: true });
   });
 
-  await check(`${label}: симулятор «Исправь запрос»: ошибка, объяснение, верный выбор`, async () => {
-    await page.goto(BASE + '#/c1/c1l10');
-    for (let s = 0; s < 4; s++) await page.getByRole('button', { name: /Дальше/ }).first().click();
-    await page.getByRole('heading', { name: 'Симулятор: исправь запрос' }).waitFor();
-    const items = COURSE1.lessons.find((l) => l.id === 'c1l10').pick.ru.items;
-    const chips = page.locator('.pick .chip');
-    assert.equal(await chips.count(), items.length);
-    const wrongIdx = items.findIndex((x) => !x[1]);
-    await chips.nth(wrongIdx).click();
-    await page.getByRole('button', { name: 'Проверить', exact: true }).click();
-    await page.locator('.pick-wrong').first().waitFor();
-    await page.getByText(/Вернитесь к пунктам/).waitFor();
-    await page.getByRole('button', { name: 'Попробовать снова' }).click();
-    for (let i = 0; i < items.length; i++) if (items[i][1]) await chips.nth(i).click();
-    await page.getByRole('button', { name: 'Проверить', exact: true }).click();
-    await page.getByText(/Теперь ответ конкретный/).waitFor();
-    await noHorizontalScroll(page);
-    if (shots) await page.screenshot({ path: `${shots}/${label}-pick.png`, fullPage: true });
+  await check(`${label}: симуляторы блоков: ошибка, объяснение, верный выбор`, async () => {
+    for (const l of COURSE1.lessons.filter((x) => x.pick)) {
+      await page.goto(BASE + `#/c1/${l.id}`);
+      for (let s = 0; s < 4; s++) await page.getByRole('button', { name: /Дальше/ }).first().click();
+      await page.getByRole('heading', { name: l.pick.ru.title }).waitFor();
+      const items = l.pick.ru.items;
+      const chips = page.locator('.pick .chip');
+      assert.equal(await chips.count(), items.length);
+      await chips.nth(items.findIndex((x) => !x[1])).click();
+      await page.getByRole('button', { name: 'Проверить', exact: true }).click();
+      await page.locator('.pick-wrong').first().waitFor();
+      await page.getByText(l.pick.ru.notYet.slice(0, 25)).waitFor();
+      await page.getByRole('button', { name: 'Попробовать снова' }).click();
+      for (let i = 0; i < items.length; i++) if (items[i][1]) await chips.nth(i).click();
+      await page.getByRole('button', { name: 'Проверить', exact: true }).click();
+      await page.getByText(l.pick.ru.done.slice(0, 25)).waitFor();
+      await noHorizontalScroll(page);
+      if (shots) await page.screenshot({ path: `${shots}/${label}-pick-${l.id}.png`, fullPage: true });
+    }
     await page.goto(BASE + '#/c1');
   });
 
   await check(`${label}: переключение на английский`, async () => {
     await page.getByRole('button', { name: 'English' }).click();
-    await page.getByText('Block 2: Block complete').waitFor();
+    await page.getByText(`Block ${LAST_BLOCK}: Block complete`).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
     await page.goto(BASE + '#/c1/c1l1');
     await page.getByRole('heading', { name: 'What generative AI is' }).waitFor();
