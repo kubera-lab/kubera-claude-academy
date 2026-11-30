@@ -8,6 +8,8 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { COURSE1 } from '../data/course1.js';
 import { LAB1 } from '../data/lab1.js';
+import { EXAM, EXAM_PASS } from '../data/exam.js';
+import { FINAL_TASK } from '../data/final-task.js';
 import { LAB2 } from '../data/lab2.js';
 
 const require = createRequire(import.meta.url);
@@ -132,12 +134,90 @@ for (const [label, ctxOpts] of configs) {
     }
     await page.goto(BASE + '#/c1');
     await page.getByText(`Блок ${LAST_BLOCK}: Блок пройден`).waitFor();
-    assert.equal(await page.getByText(/Курс пройден/).count(), 0, 'значок курса не выдаётся, пока не пройдены все 40 уроков');
+    const courseBadge = await page.getByText(/Курс пройден/).count();
+    if (LAST_BLOCK < 8) assert.equal(courseBadge, 0, 'значок курса не выдаётся, пока не пройдены все 40 уроков');
+    else assert.ok(courseBadge > 0, 'после 40 уроков значок курса показан');
     assert.equal(await page.locator('.block .pill.soon').count(), 8 - LAST_BLOCK);
     const nTerms = COURSE1.lessons.reduce((a, l) => a + (l.ru.terms ? l.ru.terms.length : 0), 0);
     assert.equal(await page.locator('section.learned .terms tbody tr').count(), nTerms);
     if (shots) await page.screenshot({ path: `${shots}/${label}-badge.png`, fullPage: true });
   });
+
+  if (LAST_BLOCK === 8) {
+    await check(`${label}: итог курса: экзамен, практическое задание, сертификат`, async () => {
+      const total = EXAM.key.length;
+      const answer = async (keyArr, wrongFirstAt = -1) => {
+        for (let i = 0; i < total; i++) {
+          const opts = page.locator('.opt');
+          if (i === wrongFirstAt) { await opts.nth((keyArr[i] + 1) % 4).click(); await page.locator('.bad-t').waitFor(); }
+          await opts.nth(keyArr[i]).click();
+          await page.locator('.good-t').waitFor();
+          await page.getByRole('button', { name: /Дальше|Next/ }).click();
+        }
+      };
+      // Практическое задание и сертификат закрыты до сдачи экзамена
+      await page.goto(BASE + '#/c1/final');
+      await page.getByText(/Сначала сдайте итоговый экзамен/).waitFor();
+      await page.goto(BASE + '#/c1/certificate');
+      await page.getByText(/Сертификат выдаётся после всех 40 уроков/).first().waitFor();
+      // Неудачная попытка: 7 ошибок с первой попытки = 23 из 30 (зачёта нет)
+      await page.goto(BASE + '#/c1');
+      await page.getByRole('link', { name: 'Итоговый экзамен' }).click();
+      for (let i = 0; i < total; i++) {
+        const opts = page.locator('.opt');
+        if (i < 7) { await opts.nth((EXAM.key[i] + 1) % 4).click(); await page.locator('.bad-t').waitFor(); }
+        await opts.nth(EXAM.key[i]).click();
+        await page.locator('.good-t').waitFor();
+        await page.getByRole('button', { name: /Дальше|Next/ }).click();
+      }
+      await page.getByRole('heading', { name: 'Пока не хватило до зачёта' }).waitFor();
+      assert.match(await page.locator('#exam-score').innerText(), new RegExp(`${total - 7} из ${total}`));
+      assert.equal(await page.locator('a[href="#/c1/certificate"]').count(), 0);
+      // Экзамен не засоряет список повторения ошибок
+      await page.goto(BASE + '#/c1/review');
+      await page.getByText(/Ошибок для повторения нет/).waitFor();
+      // Успешная попытка
+      await page.goto(BASE + '#/c1/exam');
+      await answer(EXAM.key);
+      await page.getByRole('heading', { name: 'Экзамен сдан' }).waitFor();
+      assert.match(await page.locator('#exam-score').innerText(), new RegExp(`${total} из ${total}`));
+      if (shots) await page.screenshot({ path: `${shots}/${label}-exam.png`, fullPage: true });
+      // Сертификат ещё закрыт: практическое задание не выполнено
+      await page.goto(BASE + '#/c1/certificate');
+      await page.getByText(/Сертификат выдаётся после всех 40 уроков/).first().waitFor();
+      // Практическое задание
+      await page.goto(BASE + '#/c1/final');
+      const n = FINAL_TASK.ru.items.length;
+      for (let i = 0; i < n - 1; i++) await page.locator(`#task${i}`).check();
+      assert.equal(await page.getByRole('link', { name: 'Получить сертификат' }).isVisible(), false);
+      await page.reload();
+      assert.equal(await page.locator('input[type=checkbox]:checked').count(), n - 1, 'отметки сохраняются');
+      await page.locator(`#task${n - 1}`).check();
+      await page.getByRole('link', { name: 'Получить сертификат' }).click();
+      // Сертификат
+      await page.locator('#cert-input').fill('Анна Тестова');
+      await page.getByText('Анна Тестова').first().waitFor();
+      const certText = await page.locator('.cert').innerText();
+      assert.match(certText, /Основы ИИ/);
+      assert.match(certText, new RegExp(`экзамен ${total} из ${total}`));
+      assert.match(certText, /не является официальной квалификацией/);
+      assert.equal(/ridge/i.test(certText), false);
+      await noHorizontalScroll(page);
+      if (shots) await page.screenshot({ path: `${shots}/${label}-certificate.png`, fullPage: true });
+      // Имя сохраняется, английская версия
+      await page.reload();
+      assert.equal(await page.locator('#cert-input').inputValue(), 'Анна Тестова');
+      await page.getByRole('button', { name: 'English' }).click();
+      await page.getByRole('heading', { name: 'Certificate of course completion' }).waitFor();
+      assert.match(await page.locator('.cert').innerText(), /not an official qualification/);
+      await page.getByRole('button', { name: 'Русский' }).click();
+      // Экзамен на английском и ключ в обоих языках
+      await page.goto(BASE + '#/c1/exam');
+      await page.getByRole('button', { name: 'English' }).click();
+      await page.getByText(/Final exam/).first().waitFor();
+      await page.getByRole('button', { name: 'Русский' }).click();
+    });
+  }
 
   await check(`${label}: симуляторы блоков: ошибка, объяснение, верный выбор`, async () => {
     for (const l of COURSE1.lessons.filter((x) => x.pick)) {

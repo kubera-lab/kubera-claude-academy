@@ -3,9 +3,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COURSE1 } from '../data/course1.js';
 import { COURSES, BLOCKS } from '../data/courses.js';
+import { EXAM, EXAM_PASS } from '../data/exam.js';
+import { FINAL_TASK } from '../data/final-task.js';
 import {
   validateLesson, checkAnswer, parseProgress, emptyProgress, recordAnswer,
   STORE_KEY, pickResult, validatePick, finishLesson, nextLesson, isUnlocked, labResult, LAB_PARTS,
+  examUnlocked, examPassed, finishExam, setPractice, certificateReady, cleanName,
 } from '../js/logic.js';
 
 test('в курсе 1 по 5 уроков и 20 вопросов на каждый готовый блок', () => {
@@ -172,4 +175,80 @@ test('симулятор «Исправь запрос» в уроке 10: да�
 
 test('у каждого симулятора pick данные верны в обоих языках', () => {
   for (const l of COURSE1.lessons.filter((x) => x.pick)) assert.deepEqual(validatePick(l), [], l.id);
+});
+
+// ---------- Итоговый экзамен, практическое задание, сертификат ----------
+test('экзамен: 30 вопросов, 4 варианта, объяснение у каждого, ключ совпадает с «Верно/Correct», RU и EN одинаковы', () => {
+  assert.equal(EXAM.key.length, 30);
+  assert.equal(EXAM_PASS, 24);
+  for (const lang of ['ru', 'en']) {
+    const quiz = EXAM[lang].quiz;
+    assert.equal(quiz.length, 30, lang);
+    quiz.forEach((q, i) => {
+      assert.equal(q.o.length, 4, `${lang} q${i}`);
+      q.o.forEach((o, j) => { assert.ok(o[0] && o[1], `${lang} q${i} o${j}`); });
+      const good = q.o.map((o, j) => (/^(Верно|Correct)[.!]/.test(o[1]) ? j : -1)).filter((j) => j >= 0);
+      assert.deepEqual(good, [EXAM.key[i]], `${lang} q${i}: верный вариант один и стоит на позиции ключа`);
+    });
+  }
+  assert.ok(new Set(EXAM.key).size === 4, 'верные ответы стоят на разных местах');
+  assert.equal(/ridge/i.test(JSON.stringify(EXAM) + JSON.stringify(FINAL_TASK)), false);
+});
+
+test('практическое задание: одинаковое число пунктов в RU и EN', () => {
+  assert.equal(FINAL_TASK.ru.items.length, FINAL_TASK.en.items.length);
+  assert.ok(FINAL_TASK.ru.items.length >= 4);
+});
+
+test('экзамен открывается только после всех уроков', () => {
+  const p = emptyProgress();
+  assert.equal(examUnlocked(p, COURSE1.lessons), false);
+  const all = { ...p, done: Object.fromEntries(COURSE1.lessons.map((l) => [l.id, true])) };
+  assert.equal(examUnlocked(all, COURSE1.lessons), true);
+  const almost = { ...all, done: { ...all.done, [COURSE1.lessons[0].id]: false } };
+  assert.equal(examUnlocked(almost, COURSE1.lessons), false);
+});
+
+test('зачёт от 24 из 30; лучший результат и зачёт не теряются', () => {
+  assert.equal(examPassed(23, EXAM_PASS), false);
+  assert.equal(examPassed(24, EXAM_PASS), true);
+  let p = finishExam(emptyProgress(), 20, 30, EXAM_PASS, '2026-12-01');
+  assert.equal(p.exam.passed, false); assert.equal(p.exam.best, 20); assert.equal(p.exam.when, null);
+  p = finishExam(p, 27, 30, EXAM_PASS, '2026-12-02');
+  assert.equal(p.exam.passed, true); assert.equal(p.exam.best, 27); assert.equal(p.exam.when, '2026-12-02');
+  p = finishExam(p, 10, 30, EXAM_PASS, '2026-12-05');
+  assert.equal(p.exam.passed, true, 'зачёт не отбирается'); assert.equal(p.exam.best, 27); assert.equal(p.exam.when, '2026-12-02');
+});
+
+test('сертификат только при: все уроки + экзамен + все пункты задания', () => {
+  const n = FINAL_TASK.ru.items.length;
+  const all = { ...emptyProgress(), done: Object.fromEntries(COURSE1.lessons.map((l) => [l.id, true])) };
+  assert.equal(certificateReady(all, COURSE1.lessons, n), false, 'нет экзамена');
+  let p = finishExam(all, 28, 30, EXAM_PASS, '2026-12-02');
+  assert.equal(certificateReady(p, COURSE1.lessons, n), false, 'нет задания');
+  for (let i = 0; i < n - 1; i++) p = setPractice(p, i, true, n);
+  assert.equal(certificateReady(p, COURSE1.lessons, n), false, 'не все пункты');
+  p = setPractice(p, n - 1, true, n);
+  assert.equal(certificateReady(p, COURSE1.lessons, n), true);
+  p = setPractice(p, 0, false, n);
+  assert.equal(certificateReady(p, COURSE1.lessons, n), false, 'снятая отметка снова закрывает сертификат');
+  const notDone = { ...p, done: {} };
+  assert.equal(certificateReady(notDone, COURSE1.lessons, n), false);
+});
+
+test('прогресс экзамена сохраняется и безопасно читается; мусор не ломает', () => {
+  const n = FINAL_TASK.ru.items.length;
+  let p = finishExam(emptyProgress(), 26, 30, EXAM_PASS, '2026-12-02');
+  p = setPractice(p, 1, true, n);
+  const back = parseProgress(JSON.stringify(p));
+  assert.deepEqual(back.exam, { ...p.exam, name: '' });
+  assert.equal(parseProgress(JSON.stringify({ exam: 'x' })).exam, null);
+  assert.equal(parseProgress(JSON.stringify({ exam: { best: 'много', passed: 'да', practice: 'нет' } })).exam.passed, false);
+  assert.equal(parseProgress(JSON.stringify({ lang: 'ru', done: { c1l1: true } })).exam, null, 'старый прогресс без экзамена читается');
+});
+
+test('имя на сертификате очищается и обрезается', () => {
+  assert.equal(cleanName('  Анна   Иванова  '), 'Анна Иванова');
+  assert.equal(cleanName('x'.repeat(100)).length, 60);
+  assert.equal(cleanName(null), '');
 });

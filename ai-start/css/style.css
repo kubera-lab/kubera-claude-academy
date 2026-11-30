@@ -203,3 +203,18 @@ footer.foot { text-align: center; color: var(--muted); font-size: 14px; padding:
 .pick-wrong, .pick-missed { background: var(--bad-bg); }
 .chip:disabled { cursor: default; opacity: .9; }
 [hidden] { display: none !important; }
+
+/* Итог курса: экзамен, практическое задание, сертификат */
+.finish { display: grid; gap: 8px; justify-items: start; }
+.finish p { margin: 0 0 8px; }
+.task { list-style: none; padding: 0; display: grid; gap: 10px; }
+.task label { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--line, #cbd5e1); border-radius: 10px; cursor: pointer; }
+.task input { margin-top: 4px; width: 20px; height: 20px; flex: none; }
+.form { display: grid; gap: 6px; margin-bottom: 16px; }
+.form input { font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line, #94a3b8); max-width: 420px; }
+.cert { border: 3px double var(--good, #16a34a); border-radius: 16px; padding: 28px 22px; text-align: center; margin: 16px 0; background: var(--good-bg, #f0fdf4); }
+.cert h2 { margin: 6px 0; }
+.cert-course { font-size: 1.5rem; font-weight: 800; margin: 8px 0; }
+.cert-name { font-size: 1.6rem; font-weight: 800; margin: 8px 0; border-bottom: 1px solid currentColor; display: inline-block; padding: 0 18px 4px; min-width: 40%; }
+.cert-note { font-size: .85rem; opacity: .8; margin-top: 18px; }
+@media print { .cert { color: #000; background: #fff; border-color: #000; } .noprint, header, footer, .foot { display: none !important; } body { background: #fff; } .cert { page-break-inside: avoid; } }
