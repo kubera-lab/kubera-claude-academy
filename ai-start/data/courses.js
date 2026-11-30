@@ -17,7 +17,7 @@ export const BLOCKS = [
   { n: 3, ready: true, from: 11, to: 15,
     title: { ru: 'ИИ в повседневной жизни', en: 'AI in everyday life' },
     sub: { ru: 'Обучение, переводы, путешествия, покупки, бытовые задачи', en: 'Learning, translation, travel, shopping, household tasks' } },
-  { n: 4, ready: false, from: 16, to: 20,
+  { n: 4, ready: true, from: 16, to: 20,
     title: { ru: 'Проверка информации', en: 'Checking information' },
     sub: { ru: 'Источники, факты, цифры, галлюцинации, недостоверная информация', en: 'Sources, facts, numbers, hallucinations, unreliable information' } },
   { n: 5, ready: false, from: 21, to: 25,
