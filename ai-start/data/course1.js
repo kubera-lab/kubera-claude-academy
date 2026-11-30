@@ -7,6 +7,7 @@ import { BLOCK3 } from './course1-block3.js';
 import { BLOCK4 } from './course1-block4.js';
 import { BLOCK5 } from './course1-block5.js';
 import { BLOCK6 } from './course1-block6.js';
+import { BLOCK7 } from './course1-block7.js';
 
 // Уроки 1–5 (блок 1) записаны здесь. Остальные блоки — в отдельных файлах и добавляются в конец списка.
 const BLOCK1 = [
@@ -479,5 +480,5 @@ const BLOCK1 = [
 // Один курс «Основы ИИ» из 40 уроков в 8 блоках. Блок задаётся полем block (блок 1 — уроки 1–5).
 export const COURSE1 = {
   id: 'c1',
-  lessons: [...BLOCK1.map((l) => ({ block: 1, ...l })), ...BLOCK2, ...BLOCK3, ...BLOCK4, ...BLOCK5, ...BLOCK6],
+  lessons: [...BLOCK1.map((l) => ({ block: 1, ...l })), ...BLOCK2, ...BLOCK3, ...BLOCK4, ...BLOCK5, ...BLOCK6, ...BLOCK7],
 };
