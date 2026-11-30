@@ -184,3 +184,14 @@ footer.foot { text-align: center; color: var(--muted); font-size: 14px; padding:
 }
 .learned { margin-top: 24px; }
 .areas { padding-left: 1.2em; display: grid; gap: 6px; }
+
+/* Главная: кому подходит, блоки курса */
+.who { display: grid; gap: 12px; margin: 20px 0; }
+.who > div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.who dt { font: 600 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.who dd { margin: 4px 0 0; }
+@media (min-width: 760px) { .who { grid-template-columns: repeat(3, 1fr); } }
+.grid.blocks { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.block { margin: 28px 0; }
+.block h2 { margin-bottom: 4px; }
+.grid:not(.blocks) { grid-template-columns: 1fr; }

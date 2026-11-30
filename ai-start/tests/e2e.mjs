@@ -63,11 +63,14 @@ for (const [label, ctxOpts] of configs) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
-  await check(`${label}: главная открывается на русском, 8 курсов`, async () => {
+  await check(`${label}: главная открывается на русском: один курс и 8 блоков`, async () => {
     await page.goto(BASE);
     await page.getByRole('heading', { level: 1 }).waitFor();
-    assert.equal(await page.locator('.grid li').count(), 8);
-    assert.equal(await page.locator('.grid a.card').count(), 1);
+    assert.equal(await page.locator('.grid:not(.blocks) a.card').count(), 1);
+    assert.equal(await page.locator('.blocks li').count(), 8);
+    assert.equal(await page.locator('.blocks a.card').count(), 2);
+    assert.equal(await page.locator('.blocks .card.off').count(), 6);
+    await page.getByText('Кому подходит').waitFor();
     assert.equal(await page.locator('.labgrid a.card').count(), 2);
     await noHorizontalScroll(page);
     if (shots) await page.screenshot({ path: `${shots}/${label}-home.png`, fullPage: true });
@@ -110,7 +113,7 @@ for (const [label, ctxOpts] of configs) {
     await page.waitForFunction(() => location.hash === '#/c1');
   });
 
-  await check(`${label}: все 5 уроков и значок курса`, async () => {
+  await check(`${label}: все 10 уроков, значок блоков и словарь терминов`, async () => {
     for (const l of COURSE1.lessons.slice(1)) {
       await page.goto(BASE + `#/c1/${l.id}`);
       if (l.sim === 'promptLab') {
@@ -127,13 +130,17 @@ for (const [label, ctxOpts] of configs) {
       await passLesson(page, l);
     }
     await page.goto(BASE + '#/c1');
-    await page.getByText(/Курс пройден/).waitFor();
+    await page.getByText('Блок 2: Блок пройден').waitFor();
+    assert.equal(await page.getByText(/Курс пройден/).count(), 0, 'значок курса не должен выдаваться за 10 уроков из 40');
+    assert.equal(await page.locator('.block .pill.soon').count(), 6);
+    const nTerms = COURSE1.lessons.reduce((a, l) => a + (l.ru.terms ? l.ru.terms.length : 0), 0);
+    assert.equal(await page.locator('section.learned .terms tbody tr').count(), nTerms);
     if (shots) await page.screenshot({ path: `${shots}/${label}-badge.png`, fullPage: true });
   });
 
   await check(`${label}: переключение на английский`, async () => {
     await page.getByRole('button', { name: 'English' }).click();
-    await page.getByText('Course complete').waitFor();
+    await page.getByText('Block 2: Block complete').waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
     await page.goto(BASE + '#/c1/c1l1');
     await page.getByRole('heading', { name: 'What generative AI is' }).waitFor();
