@@ -29,7 +29,7 @@ export const BLOCKS = [
   { n: 7, ready: true, from: 31, to: 35,
     title: { ru: 'ИИ для творчества', en: 'AI for creative work' },
     sub: { ru: 'Тексты, изображения, идеи, презентации, создание контента', en: 'Texts, images, ideas, presentations, creating content' } },
-  { n: 8, ready: false, from: 36, to: 40,
+  { n: 8, ready: true, from: 36, to: 40,
     title: { ru: 'Личный ИИ-помощник', en: 'Your personal AI assistant' },
     sub: { ru: 'Персональные инструкции, память, организация задач, свой помощник', en: 'Personal instructions, memory, organising tasks, your own assistant' } },
 ];
