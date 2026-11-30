@@ -26,7 +26,7 @@ export const BLOCKS = [
   { n: 6, ready: true, from: 26, to: 30,
     title: { ru: 'ИИ для работы', en: 'AI for work' },
     sub: { ru: 'Письма, документы, таблицы, анализ информации, рабочие задачи', en: 'Emails, documents, tables, analysing information, work tasks' } },
-  { n: 7, ready: false, from: 31, to: 35,
+  { n: 7, ready: true, from: 31, to: 35,
     title: { ru: 'ИИ для творчества', en: 'AI for creative work' },
     sub: { ru: 'Тексты, изображения, идеи, презентации, создание контента', en: 'Texts, images, ideas, presentations, creating content' } },
   { n: 8, ready: false, from: 36, to: 40,
