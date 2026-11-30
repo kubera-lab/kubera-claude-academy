@@ -20,7 +20,7 @@ export const BLOCKS = [
   { n: 4, ready: true, from: 16, to: 20,
     title: { ru: 'Проверка информации', en: 'Checking information' },
     sub: { ru: 'Источники, факты, цифры, галлюцинации, недостоверная информация', en: 'Sources, facts, numbers, hallucinations, unreliable information' } },
-  { n: 5, ready: false, from: 21, to: 25,
+  { n: 5, ready: true, from: 21, to: 25,
     title: { ru: 'Цифровая безопасность', en: 'Digital safety' },
     sub: { ru: 'Персональные данные, мошенничество, дипфейки, конфиденциальность', en: 'Personal data, scams, deepfakes, privacy' } },
   { n: 6, ready: false, from: 26, to: 30,
