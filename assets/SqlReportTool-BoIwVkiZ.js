@@ -1,4 +1,4 @@
-import{g as I,r as O,j as a,a as y}from"./index-CKLeloQi.js";import{l as p,t as u,a as M,s as k,L as G,C as T,d as P}from"./common-BhfVzP3y.js";const c=(e,r)=>({en:e,ru:r}),w=`CREATE TABLE areas (area_id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+import{g as I,r as O,j as a,a as y}from"./index-CRIuWsOd.js";import{l as p,t as u,a as M,s as k,L as G,C as T,d as P}from"./common-5xSpOgb9.js";const c=(e,r)=>({en:e,ru:r}),w=`CREATE TABLE areas (area_id INTEGER PRIMARY KEY, name TEXT NOT NULL);
 CREATE TABLE homes (home_id INTEGER PRIMARY KEY, area_id INTEGER NOT NULL REFERENCES areas(area_id), address TEXT NOT NULL, bedrooms INTEGER);
 CREATE TABLE sales (sale_id INTEGER PRIMARY KEY, home_id INTEGER NOT NULL REFERENCES homes(home_id), sale_date TEXT NOT NULL, price INTEGER NOT NULL);`,D=`${w}
 INSERT INTO areas VALUES (1,'Northfield'),(2,'Riverside'),(3,'Hillcrest');
