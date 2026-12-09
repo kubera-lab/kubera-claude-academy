@@ -304,10 +304,10 @@ export const PART1 = [
       title: 'Анализ документов: доказательства со ссылкой на страницу',
       situation: 'Учебной фабрике пришёл договор поставки ткани на 14 страниц. Руководитель спрашивает: «Какой срок оплаты и какие штрафы за задержку?» Если Claude ответит без ссылок на страницы, как проверить, что он не перепутал или не выдумал пункт?',
       points: [
-        ['Загрузка файлов', 'В чат можно прикрепить PDF, DOCX, CSV, TXT, изображения и другие форматы. По справке Claude (09.12.2026) — до 20 файлов в чате; у PDF есть ограничения по числу страниц. Точные лимиты смотрите в справке по ссылке ниже.'],
+        ['Загрузка файлов', 'В чат можно прикрепить PDF, DOCX, CSV, TXT, изображения и другие форматы. По справке Claude (09.12.2026) — до 20 файлов в чате, PDF — до 1000 страниц. Точные лимиты смотрите в справке по ссылке ниже.'],
         ['Цитата и страница', 'Просите к каждому выводу точную цитату и номер страницы или пункта. Это приём из документации Anthropic: прямые цитаты делают ответ проверяемым и снижают выдумки.'],
         ['Чего нет в документе', 'Отдельно просите список того, что в документе не найдено. «Не указано» — полезный ответ: он показывает, о чём нужно спросить поставщика.'],
-        ['Сканы и таблицы', 'Claude получает изображение каждой страницы PDF, поэтому видит таблицы и графики. Но плохой скан читается с ошибками: цифры из скана сверяйте с оригиналом.'],
+        ['Сканы и таблицы', 'По справке Claude (09.12.2026), в чате графики, таблицы и картинки PDF анализируются, если в файле до 100 страниц; в PDF на 101–1000 страниц — только текст. Плохой скан читается с ошибками: цифры из скана сверяйте с оригиналом.'],
       ],
       theory: [
         'Анализ документа — это не пересказ, а поиск доказательств. Хороший ответ строится как таблица: вопрос → ответ → точная цитата → страница/пункт → уверенность. Если цитаты нет, вывод считается непроверенным, как бы уверенно он ни звучал.',
@@ -372,10 +372,10 @@ export const PART1 = [
       title: 'Document analysis: evidence with page references',
       situation: 'The practice factory received a 14-page fabric supply contract. The manager asks: “What are the payment terms and the penalties for delay?” If Claude answers without page references, how do you check it did not mix up or invent a clause?',
       points: [
-        ['Uploading files', 'You can attach PDF, DOCX, CSV, TXT, images and other formats to a chat. The Claude Help Center (9 Dec 2026) says up to 20 files per chat; PDFs have page limits. See the help article below for current limits.'],
+        ['Uploading files', 'You can attach PDF, DOCX, CSV, TXT, images and other formats to a chat. The Claude Help Center (9 Dec 2026) says up to 20 files per chat and PDFs of up to 1000 pages. See the help article below for current limits.'],
         ['Quote and page', 'Ask for an exact quote and a page or clause number for every conclusion. This is a technique from Anthropic’s documentation: direct quotes make answers checkable and reduce invention.'],
         ['What is missing', 'Ask separately for a list of what the document does not contain. “Not stated” is a useful answer: it shows what you need to ask the supplier.'],
-        ['Scans and tables', 'Claude receives an image of each PDF page, so it sees tables and charts. But a poor scan is read with errors: check numbers from a scan against the original.'],
+        ['Scans and tables', 'Per the Claude Help Center (9 Dec 2026), in chat Claude analyses charts, tables and images in PDFs of up to 100 pages; for 101–1000 pages it reads text only. A poor scan is read with errors: check numbers from a scan against the original.'],
       ],
       theory: [
         'Document analysis is not retelling; it is finding evidence. A good answer is shaped like a table: question → answer → exact quote → page/clause → confidence. Without a quote, a conclusion counts as unverified, however confident it sounds.',

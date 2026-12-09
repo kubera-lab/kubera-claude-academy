@@ -183,3 +183,23 @@ test('курс 3: цифры в примерах сходятся', () => {
   const all = JSON.stringify(LAB3);
   for (const s of ['980', '1 700', '7 + 5 = 12', '28 из 30']) assert.ok(all.includes(s), s);
 });
+
+test('курс 3, урок 6: метод средней цены за м² назван, два метода дают разные числа', () => {
+  const rows = [[100000, 20], [900000, 100]];
+  const meanOfRatios = rows.reduce((a, [p, s]) => a + p / s, 0) / rows.length;
+  const weighted = rows.reduce((a, [p]) => a + p, 0) / rows.reduce((a, [, s]) => a + s, 0);
+  assert.equal(meanOfRatios, 7000);
+  assert.equal(Math.round(weighted * 100) / 100, 8333.33);
+  const l6 = LAB3.lessons.find((l) => l.id === 'k3l6');
+  const ru = JSON.stringify(l6.ru), en = JSON.stringify(l6.en);
+  for (const s of ['сумма цен ÷ сумма площадей', '8 333,33', '7 000', 'не удаляют']) assert.ok(ru.includes(s), s);
+  for (const s of ['total price ÷ total area', '8,333.33', '7,000', 'not deleted']) assert.ok(en.includes(s), s);
+});
+
+test('курс 3, урок 10: суммы в выдуманных условных единицах, не в реальной валюте', () => {
+  const l10 = LAB3.lessons.find((l) => l.id === 'k3l10');
+  const ru = JSON.stringify(l10.ru), en = JSON.stringify(l10.en);
+  assert.doesNotMatch(ru + en, /₽|£|\$|€|руб/);
+  assert.ok(ru.includes('условных единицах') && ru.includes('у. е.'));
+  assert.ok(en.includes('practice units') && en.includes('u.'));
+});

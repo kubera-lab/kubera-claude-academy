@@ -10,7 +10,7 @@ const R = {
   struct: ['Structured outputs', 'https://platform.claude.com/docs/en/build-with-claude/structured-outputs'],
   tests: ['Define success criteria and build evaluations', 'https://platform.claude.com/docs/en/test-and-evaluate/develop-tests'],
   hall: ['Reduce hallucinations', 'https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations'],
-  ollama: ['Ollama documentation (local models)', 'https://docs.ollama.com/'],
+  ollama: ['Ollama FAQ (local models, default address)', 'https://docs.ollama.com/faq'],
 };
 
 export const PART3 = [

@@ -20,13 +20,15 @@ export const PART2 = [
       situation: 'В учебном проекте KUBERA по геоданным есть таблица объектов недвижимости (CSV, 12 строк, все данные выдуманы). Нужно посчитать среднюю цену за квадратный метр. Если посчитать «как есть», результат исказят пустые ячейки, дубликат и невозможная дата.',
       points: [
         ['Сначала аудит, потом расчёт', 'Прежде чем считать, проверьте качество: пустые ячейки, дубликаты, невозможные значения (цена меньше нуля, площадь 0, дата 30 февраля). Расчёт по грязным данным даёт точную на вид, но неверную цифру.'],
-        ['Считает код, а не «на глаз»', 'Попросите Claude выполнить расчёт кодом (в Free есть создание файлов с выполнением кода, если оно включено в настройках) и показать формулу. Результат должен воспроизводиться: тот же файл — та же цифра.'],
+        ['Считает код, а не «на глаз»', 'Попросите Claude выполнить расчёт кодом (в Free есть создание файлов с выполнением кода, если оно включено в настройках) и показать формулу. Метод называют заранее: сумма цен ÷ сумма площадей или среднее из «цена ÷ площадь» по каждой строке — это разные числа.'],
         ['Пропуски (missingness)', 'Пустая ячейка — не ноль. Для каждой колонки нужно знать, сколько пропусков и что с ними делать: исключить строку, запросить данные или оставить пустым с пометкой.'],
         ['Сверка итогов', 'Проверяйте простые инварианты: число строк до и после, сумма по группам равна общей сумме, ни одна строка не исчезла молча. Удалить плохую строку — не значит её исправить.'],
       ],
       theory: [
         'Анализ данных с ИИ строится в три шага: аудит качества → очистка с журналом изменений → расчёт с формулой. Каждый шаг даёт проверяемый результат: список проблем по строкам, журнал «что изменено и почему», формулу и итоговую цифру.',
         'Модель может ошибиться в арифметике, если считает «в уме». Поэтому для расчётов просят выполнить код и показать его. Ещё лучше — пересчитать одну-две цифры самому (например, в таблице), чтобы убедиться, что формула та, которую вы имели в виду.',
+        'У «средней цены за м²» есть два честных метода, и они дают разные ответы. Пример: квартира 20 м² за 100 000 и квартира 100 м² за 900 000 (учебные числа). Среднее из цен за метр по строкам: (5 000 + 9 000) ÷ 2 = 7 000. Сумма цен ÷ сумма площадей: 1 000 000 ÷ 120 ≈ 8 333,33 — это средняя, взвешенная по площади. Первый метод отвечает на вопрос «сколько стоит метр в типичном объекте», второй — «сколько стоит метр во всём наборе». Метод выбирает человек и пишет его в отчёте рядом с цифрой.',
+        'Проблемные строки не удаляют из файла. Их исключают из расчёта с пометкой (какая строка, почему, чьё решение), а сам файл и журнал изменений сохраняют. Дубликат по id исключают один раз и оставляют ссылку на строку-оригинал; строки с пропусками в цене или площади не участвуют в расчёте цены за м², пока источник не пришлёт данные.',
         'В KUBERA для геоданных действует правило: источники — официальные открытые данные, а изменения проверяются тестами. Для учёбы используем синтетические данные: они похожи на настоящие, но не содержат реальных адресов и людей. Настоящие персональные данные в общий ИИ-сервис не загружают.',
       ],
       terms: [
@@ -40,7 +42,7 @@ export const PART2 = [
       compare: {
         title: 'Разбор: средняя цена за м²',
         bad: '«Вот CSV. Посчитай среднюю цену за метр».',
-        good: '«Вот учебный CSV. Шаг 1: аудит — для каждой колонки число пропусков; дубликаты по id; невозможные значения (цена ≤ 0, площадь ≤ 0, несуществующая дата). Покажи номер строки, колонку, значение, проблему. Шаг 2: не удаляй и не исправляй ничего без моего решения. Шаг 3: после моего решения посчитай среднюю цену за м² кодом, покажи формулу и число строк в расчёте.»',
+        good: '«Вот учебный CSV. Шаг 1: аудит — для каждой колонки число пропусков; дубликаты по id; невозможные значения (цена ≤ 0, площадь ≤ 0, несуществующая дата). Покажи номер строки, колонку, значение, проблему. Шаг 2: не удаляй и не исправляй ничего без моего решения. Шаг 3: после моего решения посчитай цену за м² кодом двумя методами — сумма цен ÷ сумма площадей и среднее из «цена ÷ площадь» по строкам; покажи формулы, число строк в расчёте и список исключённых строк с причинами. В отчёте основным будет метод, который выберу я.»',
         why: 'Второй запрос разделяет аудит, решение человека и расчёт. Видно, какие строки вошли в цифру, и её можно воспроизвести.',
       },
       example: {
@@ -48,7 +50,7 @@ export const PART2 = [
         lines: [
           'Строки 3 и 8: пустой индекс (postcode). Строка 5: id повторяет строку 2. Строка 9: цена −150 000. Строка 11: дата 2026-02-30.',
           'Проблемных строк 5, чистых 7. Решение человека: дубликат исключить, остальные 4 отправить на уточнение источнику.',
-          'Средняя цена за м² посчитана кодом по 7 чистым строкам; формула и список строк приложены к отчёту.',
+          'Цена за м² посчитана кодом по 7 чистым строкам двумя методами; основным выбран «сумма цен ÷ сумма площадей», он указан в отчёте рядом с цифрой. 5 строк не удалены: они остались в файле с пометкой «исключена из расчёта» и причиной.',
           'Проверка: 7 + 5 = 12 — ни одна строка не потерялась молча.',
         ],
       },
@@ -56,11 +58,11 @@ export const PART2 = [
         'Возьмите учебный CSV на 10–30 строк (или создайте его с помощью Claude с намеренными ошибками).',
         'Попросите аудит по колонкам: пропуски, дубликаты, невозможные значения — с номерами строк.',
         'Сами решите, что делать с каждой проблемой, и запишите решения.',
-        'Попросите расчёт кодом с формулой и числом строк в расчёте.',
+        'Выберите метод средней (сумма цен ÷ сумма площадей или среднее из отношений) и попросите расчёт кодом с формулой и числом строк.',
         'Пересчитайте одну цифру сами и сверьте число строк до и после.',
       ],
       practice: 'Проведите аудит учебного CSV с объектами недвижимости: таблица проблем «строка — колонка — значение — проблема — решение», затем один расчёт (например, средняя цена за м²) с формулой. Подтвердите сверку: чистые + проблемные = всего строк.',
-      prompt: 'Это учебный CSV (данные выдуманы). Шаг 1 — аудит: для каждой колонки число пропусков; дубликаты по [ключ]; невозможные значения по правилам: [правила]. Выведи таблицу «строка — колонка — значение — проблема». Шаг 2 — ничего не удаляй и не исправляй без моего решения. Шаг 3 — после решения посчитай [показатель] кодом, покажи формулу, число строк в расчёте и сверку числа строк.',
+      prompt: 'Это учебный CSV (данные выдуманы). Шаг 1 — аудит: для каждой колонки число пропусков; дубликаты по [ключ]; невозможные значения по правилам: [правила]. Выведи таблицу «строка — колонка — значение — проблема». Шаг 2 — ничего не удаляй и не исправляй без моего решения. Шаг 3 — после решения посчитай [показатель] кодом методом [метод, например: сумма цен ÷ сумма площадей], покажи формулу, число строк в расчёте, список исключённых строк с причинами и сверку числа строк. Ничего не удаляй из файла.',
       caveat: 'Выполнение кода и создание файлов включаются в настройках Claude и зависят от плана и политики организации; на 09.12.2026 в Free эта возможность указана на странице тарифов. Таблицы XLSX требуют включённого выполнения кода (справка о файлах).',
       takeaways: [
         'Сначала аудит качества, потом расчёт.',
@@ -71,9 +73,9 @@ export const PART2 = [
         { q: 'В колонке «площадь» 2 пустые ячейки. Как правильно поступить при расчёте средней?',
           ok: ['Решить явно: исключить эти строки с пометкой или запросить данные', 'Верно. Пустая ячейка — не ноль; решение записывают и показывают в отчёте.'],
           no: [['Считать пустые как 0', 'Ноль исказит среднюю: площадь не может быть 0.'], ['Ничего не делать: ИИ сам разберётся', 'Модель может выбрать неудачный способ, и вы его не увидите.'], ['Заменить средним значением без пометки', 'Молчаливая подстановка скрывает проблему от читателя отчёта.']] },
-        { q: 'Почему расчёт просят выполнить кодом и показать формулу?',
-          ok: ['Чтобы результат был воспроизводимым и проверяемым', 'Верно. Тот же файл — та же цифра, а формулу видно.'],
-          no: [['Чтобы ответ был длиннее', 'Длина не цель.'], ['Потому что без кода Claude не умеет складывать', 'Умеет, но «в уме» может ошибиться; код надёжнее и проверяем.'], ['Чтобы не загружать файл', 'Файл всё равно нужен для расчёта.']] },
+        { q: 'Две учебные квартиры: 20 м² за 100 000 и 100 м² за 900 000. Чему равна цена за м² методом «сумма цен ÷ сумма площадей»?',
+          ok: ['≈ 8 333,33 (1 000 000 ÷ 120)', 'Верно. Это средняя, взвешенная по площади. Метод указывают в отчёте рядом с цифрой.'],
+          no: [['7 000', 'Это другой метод: среднее из цен за метр по строкам, (5 000 + 9 000) ÷ 2.'], ['5 000', 'Это цена за метр только первой квартиры.'], ['9 000', 'Это цена за метр только второй квартиры.']] },
         { q: 'Как по-английски «пропущенное значение» и как произносится?',
           ok: ['Missing value — ми́ссинг вэ́лью', 'Верно. Missingness — доля и характер пропусков в данных.'],
           no: [['Outlier — а́утлайер', 'Это выброс.'], ['Duplicate — дью́пликэт', 'Это дубликат.'], ['Validation — вэлидэ́йшн', 'Это проверка данных.']] },
@@ -87,13 +89,15 @@ export const PART2 = [
       situation: 'A KUBERA geodata practice project has a table of properties (CSV, 12 rows, all data invented). You need the average price per square metre. Calculated “as is”, the result will be distorted by empty cells, a duplicate and an impossible date.',
       points: [
         ['Audit first, calculate second', 'Before calculating, check quality: empty cells, duplicates, impossible values (negative price, zero area, 30 February). A calculation on dirty data gives a precise-looking but wrong number.'],
-        ['Code calculates, not “by eye”', 'Ask Claude to calculate with code (Free includes file creation with code execution if it is turned on in settings) and to show the formula. The result must be reproducible: same file, same number.'],
+        ['Code calculates, not “by eye”', 'Ask Claude to calculate with code (Free includes file creation with code execution if it is turned on in settings) and to show the formula. Name the method first: total price ÷ total area, or the mean of “price ÷ area” per row — they give different numbers.'],
         ['Missingness', 'An empty cell is not zero. For each column you need to know how many values are missing and what to do: exclude the row, request the data, or leave it empty with a note.'],
         ['Reconcile totals', 'Check simple invariants: row counts before and after, group sums equal the total, no row disappears silently. Deleting a bad row is not the same as fixing it.'],
       ],
       theory: [
         'Data analysis with AI has three steps: quality audit → cleaning with a change log → calculation with a formula. Each step gives a checkable result: a list of problems by row, a log of “what changed and why”, the formula and the final figure.',
         'A model can get arithmetic wrong when it calculates “in its head”. So for calculations you ask it to run code and show it. Better still, recalculate one or two figures yourself (in a spreadsheet, for example) to confirm the formula is the one you meant.',
+        'An “average price per m²” has two honest methods, and they give different answers. Example: a 20 m² flat for 100,000 and a 100 m² flat for 900,000 (practice numbers). Mean of per-row prices per metre: (5,000 + 9,000) ÷ 2 = 7,000. Total price ÷ total area: 1,000,000 ÷ 120 ≈ 8,333.33 — the area-weighted average. The first answers “what does a metre cost in a typical property”, the second “what does a metre cost across the whole set”. A person chooses the method and states it in the report next to the figure.',
+        'Problem rows are not deleted from the file. They are excluded from the calculation with a note (which row, why, whose decision), and the file and change log are kept. A duplicate id is excluded once with a reference to the original row; rows missing price or area stay out of the price-per-m² calculation until the source supplies the data.',
         'KUBERA’s rule for geodata: sources are official open data, and changes are checked by tests. For learning we use synthetic data: it looks real but contains no real addresses or people. Real personal data does not go into a general AI service.',
       ],
       terms: [
@@ -107,7 +111,7 @@ export const PART2 = [
       compare: {
         title: 'Compare: average price per m²',
         bad: '“Here is a CSV. Work out the average price per metre.”',
-        good: '“Here is a practice CSV. Step 1: audit — missing values per column; duplicates by id; impossible values (price ≤ 0, area ≤ 0, non-existent date). Show row number, column, value, problem. Step 2: do not delete or fix anything without my decision. Step 3: after my decision, calculate the average price per m² with code, show the formula and the number of rows used.”',
+        good: '“Here is a practice CSV. Step 1: audit — missing values per column; duplicates by id; impossible values (price ≤ 0, area ≤ 0, non-existent date). Show row number, column, value, problem. Step 2: do not delete or fix anything without my decision. Step 3: after my decision, calculate price per m² with code by two methods — total price ÷ total area, and the mean of per-row price ÷ area; show both formulas, the number of rows used and the excluded rows with reasons. The report will lead with the method I choose.”',
         why: 'The second prompt separates the audit, the human decision and the calculation. You can see which rows went into the figure and reproduce it.',
       },
       example: {
@@ -115,7 +119,7 @@ export const PART2 = [
         lines: [
           'Rows 3 and 8: empty postcode. Row 5: id repeats row 2. Row 9: price −150,000. Row 11: date 2026-02-30.',
           '5 problem rows, 7 clean. Human decision: exclude the duplicate, send the other 4 back to the source for clarification.',
-          'Average price per m² calculated with code over the 7 clean rows; formula and row list attached to the report.',
+          'Price per m² calculated with code over the 7 clean rows by both methods; “total price ÷ total area” was chosen as the main one and is named in the report next to the figure. The 5 rows were not deleted: they stay in the file marked “excluded from calculation” with a reason.',
           'Check: 7 + 5 = 12 — no row was lost silently.',
         ],
       },
@@ -123,11 +127,11 @@ export const PART2 = [
         'Take a practice CSV of 10–30 rows (or have Claude create one with deliberate errors).',
         'Ask for a column-by-column audit: missing values, duplicates, impossible values — with row numbers.',
         'Decide yourself what to do about each problem and write the decisions down.',
-        'Ask for the calculation in code, with the formula and the number of rows used.',
+        'Choose the averaging method (total price ÷ total area, or mean of ratios) and ask for the calculation in code with the formula and row count.',
         'Recalculate one figure yourself and reconcile the row counts before and after.',
       ],
       practice: 'Audit a practice property CSV: a problem table “row — column — value — problem — decision”, then one calculation (for example average price per m²) with its formula. Confirm the reconciliation: clean + problem rows = total rows.',
-      prompt: 'This is a practice CSV (invented data). Step 1 — audit: missing values per column; duplicates by [key]; impossible values by these rules: [rules]. Output a table “row — column — value — problem”. Step 2 — do not delete or fix anything without my decision. Step 3 — after my decision, calculate [measure] with code, show the formula, the number of rows used and the row-count reconciliation.',
+      prompt: 'This is a practice CSV (invented data). Step 1 — audit: missing values per column; duplicates by [key]; impossible values by these rules: [rules]. Output a table “row — column — value — problem”. Step 2 — do not delete or fix anything without my decision. Step 3 — after my decision, calculate [measure] with code using [method, e.g. total price ÷ total area], show the formula, the number of rows used, the excluded rows with reasons and the row-count reconciliation. Do not delete anything from the file.',
       caveat: 'Code execution and file creation are turned on in Claude’s settings and depend on your plan and organisation policy; as of 9 Dec 2026 the pricing page lists it for Free. XLSX files need code execution turned on (see the file help article).',
       takeaways: [
         'Quality audit first, calculation second.',
@@ -138,9 +142,9 @@ export const PART2 = [
         { q: 'The “area” column has 2 empty cells. What is the right way to handle them in an average?',
           ok: ['Decide explicitly: exclude those rows with a note, or request the data', 'Correct. An empty cell is not zero; the decision is recorded and shown in the report.'],
           no: [['Treat empty as 0', 'Zero distorts the average: an area cannot be 0.'], ['Do nothing: the AI will sort it out', 'The model may pick a poor method and you will not see it.'], ['Fill with the average without a note', 'A silent fill hides the problem from the report’s readers.']] },
-        { q: 'Why ask for the calculation in code with the formula shown?',
-          ok: ['So the result is reproducible and checkable', 'Correct. Same file, same number — and the formula is visible.'],
-          no: [['To make the answer longer', 'Length is not the goal.'], ['Because Claude cannot add without code', 'It can, but “in its head” it may slip; code is more reliable and checkable.'], ['To avoid uploading the file', 'The file is still needed for the calculation.']] },
+        { q: 'Two practice flats: 20 m² for 100,000 and 100 m² for 900,000. What is the price per m² using “total price ÷ total area”?',
+          ok: ['≈ 8,333.33 (1,000,000 ÷ 120)', 'Correct. This is the area-weighted average. State the method in the report next to the figure.'],
+          no: [['7,000', 'That is the other method: the mean of per-row prices per metre, (5,000 + 9,000) ÷ 2.'], ['5,000', 'That is only the first flat’s price per metre.'], ['9,000', 'That is only the second flat’s price per metre.']] },
         { q: 'What is the English term for an empty cell in a dataset?',
           ok: ['Missing value — MIS-ing VAL-yoo', 'Correct. Missingness is the share and pattern of missing values.'],
           no: [['Outlier', 'That is a suspiciously distant value.'], ['Duplicate', 'That is a repeated record.'], ['Validation', 'That is checking data against rules.']] },
@@ -579,17 +583,17 @@ export const PART2 = [
     refs: [R.artifacts, R.pricing, R.tests],
     ru: {
       title: 'Claude Artifacts: маленький инструмент и его тесты',
-      situation: 'Менеджеру учебной фабрики каждый день нужно считать стоимость доставки: 500 ₽ базовая ставка плюс 40 ₽ за километр, бесплатно при заказе от 50 000 ₽. Он делает это на калькуляторе и иногда ошибается. Можно ли за 20 минут сделать с Claude небольшой интерактивный инструмент — и как убедиться, что он считает правильно?',
+      situation: 'Менеджеру учебной фабрики каждый день нужно считать стоимость доставки: 500 у. е. базовая ставка плюс 40 у. е. за километр, бесплатно при заказе от 50 000 у. е.. Все суммы здесь — в выдуманных условных единицах (у. е.): это учебный пример, а не реальные тарифы доставки. Менеджер считает на калькуляторе и иногда ошибается. Можно ли за 20 минут сделать с Claude небольшой интерактивный инструмент — и как убедиться, что он считает правильно?',
       points: [
         ['Что такое артефакт', 'Артефакт (artifact) — самостоятельный результат, который Claude создаёт рядом с чатом: документ, страница, небольшое приложение, диаграмма. По справке Claude (09.12.2026) артефакты доступны во всех планах, включая Free.'],
         ['Настройка', 'Для артефактов в Settings → Capabilities должна быть включена возможность создания и редактирования файлов. Всё созданное сохраняется в разделе артефактов. По справке, артефакт сначала виден только вам; поделиться им можно отдельно.'],
         ['Описание = требования', 'Опишите инструмент как требования: входные поля, правила расчёта, что показывать, как вести себя при ошибочном вводе. Чем точнее правила, тем меньше «додумывает» модель.'],
-        ['Тесты до доверия', 'Перед использованием проверьте инструмент на заранее посчитанных примерах, включая крайние случаи: 0 км, ровно 50 000 ₽, отрицательное число, пустое поле. Инструмент без тестов — не инструмент.'],
+        ['Тесты до доверия', 'Перед использованием проверьте инструмент на заранее посчитанных примерах, включая крайние случаи: 0 км, ровно 50 000 у. е., отрицательное число, пустое поле. Инструмент без тестов — не инструмент.'],
       ],
       theory: [
         'Артефакт удобен для небольших инструментов, которыми пользуются люди: калькуляторы, чек-листы, формы для проверки, простые визуализации. Это не замена промышленной системе: у него нет вашей базы данных, и он не должен хранить персональные данные клиентов.',
         'Работа строится как маленький проект: требования → первая версия → тестовые примеры → исправления → повторные тесты. Документация Anthropic по тестированию предлагает сначала определить критерии успеха и тестовые случаи, а потом улучшать решение. Здесь то же: таблица «вход — ожидаемый результат» пишется до проверки.',
-        'Крайние случаи (edge cases) находят большинство ошибок: граница ровно 50 000 ₽ (бесплатно или нет?), 0 км, дробные километры, пустое поле, буквы вместо цифр. Правило для границы должно быть записано в требованиях словами: «от 50 000 ₽ включительно».',
+        'Крайние случаи (edge cases) находят большинство ошибок: граница ровно 50 000 у. е. (бесплатно или нет?), 0 км, дробные километры, пустое поле, буквы вместо цифр. Правило для границы должно быть записано в требованиях словами: «от 50 000 у. е. включительно».',
         'Перед тем как делиться артефактом, проверьте, что в нём нет реальных цен поставщиков, имён и других данных, которые нельзя показывать. Поделиться можно и черновиком только для себя — артефакты начинаются приватными.',
       ],
       terms: [
@@ -603,15 +607,15 @@ export const PART2 = [
       compare: {
         title: 'Разбор: запрос на инструмент',
         bad: '«Сделай калькулятор доставки».',
-        good: '«Создай артефакт — калькулятор доставки. Входы: сумма заказа (₽), расстояние (км). Правило: если сумма от 50 000 ₽ включительно — доставка 0 ₽; иначе 500 ₽ + 40 ₽ × км. Округление до рубля. Ошибки ввода: пустое поле, отрицательное число, текст — показать понятное сообщение, не считать. Показать формулу расчёта рядом с результатом. Без внешних запросов и без сохранения данных.»',
+        good: '«Создай артефакт — калькулятор доставки. Входы: сумма заказа (у. е.), расстояние (км). Правило: если сумма от 50 000 у. е. включительно — доставка 0 у. е.; иначе 500 у. е. + 40 у. е. × км. Округление до целой у. е.. Ошибки ввода: пустое поле, отрицательное число, текст — показать понятное сообщение, не считать. Показать формулу расчёта рядом с результатом. Без внешних запросов и без сохранения данных.»',
         why: 'Во втором запросе есть входы, правило с границей, поведение при ошибках и прозрачность расчёта. Это можно проверить тестами.',
       },
       example: {
         title: 'Пример: таблица тестов калькулятора',
         lines: [
-          'Заказ 10 000 ₽, 12 км → 500 + 40 × 12 = 980 ₽. Результат инструмента: 980 ₽ ✓',
-          'Заказ 50 000 ₽, 30 км → 0 ₽ (граница включительно). Первая версия выдала 1 700 ₽ ✗ — исправлено, повторный тест ✓',
-          'Заказ 20 000 ₽, 0 км → 500 ₽ ✓. Расстояние −5 → сообщение об ошибке ✓. Пустое поле → сообщение ✓',
+          'Заказ 10 000 у. е., 12 км → 500 + 40 × 12 = 980 у. е.. Результат инструмента: 980 у. е. ✓',
+          'Заказ 50 000 у. е., 30 км → 0 у. е. (граница включительно). Первая версия выдала 1 700 у. е. ✗ — исправлено, повторный тест ✓',
+          'Заказ 20 000 у. е., 0 км → 500 у. е. ✓. Расстояние −5 → сообщение об ошибке ✓. Пустое поле → сообщение ✓',
           'Итог: 5 тестов, 1 ошибка найдена и исправлена до первого использования.',
         ],
       },
@@ -634,9 +638,9 @@ export const PART2 = [
         { q: 'Что нужно включить в настройках, чтобы создавать артефакты (по справке Claude)?',
           ok: ['Создание и редактирование файлов в Settings → Capabilities', 'Верно. Справка указывает эту возможность как условие для артефактов.'],
           no: [['Режим Research', 'Research — режим исследования, он не нужен для артефактов.'], ['Подключение почты', 'Почта не нужна для артефактов.'], ['Платную подписку', 'Артефакты есть и в Free.']] },
-        { q: 'Заказ ровно 50 000 ₽, правило «бесплатно от 50 000 ₽ включительно». Инструмент выдал 1 700 ₽. Что это?',
+        { q: 'Заказ ровно 50 000 у. е., правило «бесплатно от 50 000 у. е. включительно». Инструмент выдал 1 700 у. е.. Что это?',
           ok: ['Ошибка на границе: нужно исправить и перезапустить все тесты', 'Верно. Крайние случаи находят такие ошибки до использования.'],
-          no: [['Правильный ответ', 'Правило говорит «включительно», значит 0 ₽.'], ['Ошибка округления', 'Это неверное сравнение на границе, а не округление.'], ['Нормально: так редко бывает', 'Ровные суммы встречаются часто.']] },
+          no: [['Правильный ответ', 'Правило говорит «включительно», значит 0 у. е..'], ['Ошибка округления', 'Это неверное сравнение на границе, а не округление.'], ['Нормально: так редко бывает', 'Ровные суммы встречаются часто.']] },
         { q: 'Как по-английски «крайний случай» и как произносится?',
           ok: ['Edge case — эдж кейс', 'Верно. Edge cases — значения на границах правил и ошибочный ввод.'],
           no: [['Test case — тэст кейс', 'Это любой тестовый пример.'], ['Requirement — рикуа́йрмэнт', 'Это требование.'], ['Artifact — а́ртифакт', 'Это сам результат.']] },
@@ -647,7 +651,7 @@ export const PART2 = [
     },
     en: {
       title: 'Claude Artifacts: a small tool and its tests',
-      situation: 'Every day a manager at the practice factory works out delivery costs: a 500 base charge plus 40 per kilometre, free for orders of 50,000 or more. He uses a calculator and sometimes gets it wrong. Can Claude help build a small interactive tool in 20 minutes — and how do you make sure it calculates correctly?',
+      situation: 'Every day a manager at the practice factory works out delivery costs: a base charge of 500 u. plus 40 u. per kilometre, free for orders of 50,000 u. or more. All amounts are in made-up practice units (u.): this is a learning example, not real delivery prices. He uses a calculator and sometimes gets it wrong. Can Claude help build a small interactive tool in 20 minutes — and how do you make sure it calculates correctly?',
       points: [
         ['What an artifact is', 'An artifact is a standalone result Claude creates next to the chat: a document, a page, a small app, a diagram. According to the Claude Help Center (9 Dec 2026), artifacts are available on every plan, including Free.'],
         ['Setup', 'Artifacts need file creation and editing turned on in Settings → Capabilities. Everything you make is saved in your artifacts. Per the Help Center, an artifact starts private to you; sharing is a separate step.'],
@@ -671,15 +675,15 @@ export const PART2 = [
       compare: {
         title: 'Compare: asking for a tool',
         bad: '“Make a delivery calculator.”',
-        good: '“Create an artifact — a delivery calculator. Inputs: order total, distance (km). Rule: if the total is 50,000 or more (inclusive), delivery is 0; otherwise 500 + 40 × km. Round to whole units. Bad input: empty field, negative number, text — show a clear message and do not calculate. Show the formula next to the result. No external requests and no data storage.”',
+        good: '“Create an artifact — a delivery calculator. Inputs: order total (u.), distance (km). Rule: if the total is 50,000 u. or more (inclusive), delivery is 0 u.; otherwise 500 u. + 40 u. × km. Round to whole units. Bad input: empty field, negative number, text — show a clear message and do not calculate. Show the formula next to the result. No external requests and no data storage.”',
         why: 'The second prompt has inputs, a rule with its boundary, behaviour on errors and a transparent calculation. It can be tested.',
       },
       example: {
         title: 'Example: the calculator’s test table',
         lines: [
-          'Order 10,000, 12 km → 500 + 40 × 12 = 980. Tool result: 980 ✓',
-          'Order 50,000, 30 km → 0 (boundary inclusive). The first version gave 1,700 ✗ — fixed, re-test ✓',
-          'Order 20,000, 0 km → 500 ✓. Distance −5 → error message ✓. Empty field → message ✓',
+          'Order 10,000 u., 12 km → 500 + 40 × 12 = 980 u. Tool result: 980 u. ✓',
+          'Order 50,000 u., 30 km → 0 u. (boundary inclusive). The first version gave 1,700 u. ✗ — fixed, re-test ✓',
+          'Order 20,000 u., 0 km → 500 u. ✓. Distance −5 → error message ✓. Empty field → message ✓',
           'Result: 5 tests, 1 bug found and fixed before first use.',
         ],
       },
