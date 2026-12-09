@@ -12,16 +12,19 @@ Every lesson has the same four parts:
 
 | # | Module | Status |
 |---|---|---|
-| 1 | Checking AI answers against sources | **Written** — `lesson-01-checking-ai-answers.md` |
-| 2 | Detecting hallucinations | **Written** — `lesson-02-hallucinations.md` |
-| 3 | Data quality evaluation (6 dimensions) | **Written** — `lesson-03-data-quality.md` |
-| 4 | Evaluation rubrics and consistent scoring | Planned |
-| 5 | Testing AI agents (permissions, tools, refusals) | Planned |
-| 6 | Test sets, baselines and honest metrics | Planned |
-| 7 | Business automation: Power Automate and Copilot Studio | Planned — facts to be checked on Microsoft Learn on the day of writing |
-| 8 | Business automation: Make and Zapier | Planned — facts to be checked on official docs on the day of writing |
-| 9 | Professional English for evaluators (writing feedback) | Planned |
-| 10 | Portfolio project: evaluate a real assistant end to end | Planned |
+| 1 | Checking AI answers against sources | **Written** (EN+RU, GPT fixes applied) — `lesson-01-checking-ai-answers.md` |
+| 2 | Detecting hallucinations | **Written** (EN+RU, GPT fixes applied) — `lesson-02-hallucinations.md` |
+| 3 | Data quality evaluation (6 dimensions) | **Written** (EN+RU, GPT fixes applied) — `lesson-03-data-quality.md` |
+| 4 | Evaluation rubrics and consistent scoring | **Written** (EN+RU, sources dated 2026-12-09) — `lesson-04-evaluation-criteria.md` |
+| 5 | Testing AI agents (permissions, tools, refusals) | **Written** (EN+RU, sources dated 2026-12-09) — `lesson-05-testing-agents.md` |
+| 6 | Test sets, baselines and honest metrics | **Written** (EN+RU, sources dated 2026-12-09) — `lesson-06-test-sets-and-metrics.md` |
+| 7 | Business automation: Power Automate and Copilot Studio | **Written** (EN+RU, sources dated 2026-12-09) — `lesson-07-power-automate-copilot-studio.md` |
+| 8 | Business automation: Make and Zapier | **Written** (EN+RU, sources dated 2026-12-09) — `lesson-08-make-and-zapier.md` |
+| 9 | Professional English for evaluators (writing feedback) | **Written** (EN+RU, sources dated 2026-12-09) — `lesson-09-professional-english.md` |
+| 10 | Portfolio project: evaluate a real assistant end to end | **Written** (EN+RU, sources dated 2026-12-09) — `lesson-10-portfolio-project.md` |
+
+Review status: written by Claude; facts, translation and keys need GPT's independent review. Not yet on the
+website (separate integration PR).
 
 ## Rules for this programme
 
