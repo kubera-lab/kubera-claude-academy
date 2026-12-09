@@ -204,5 +204,5 @@ export function withExtras(c: Course): Course {
   const lessons = c.lessons.length
     ? [...c.lessons.filter((x) => !x.lab), ...(warmup ? [warmup] : []), ...c.lessons.filter((x) => x.lab), ...(final ? [final] : [])]
     : c.lessons;
-  return { ...c, title: TITLES[c.id] ?? c.title, glossary: GLOSSARY[c.id], lessons };
+  return { ...c, title: TITLES[c.id] ?? c.title, glossary: GLOSSARY[c.id] ?? c.glossary, lessons };
 }

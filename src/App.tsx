@@ -4,7 +4,7 @@ import { getLang, setLang, t } from './i18n/index.ts';
 import { useAppState, storageAvailable, lessonPassed, lessonStale, withHistory, parseSaved, type AppState } from './state.ts';
 import { COURSES, ALL_LESSONS, courseById, lessonById, searchContent } from './content/catalog.ts';
 import { REGISTER, SRC } from './content/sources.ts';
-import { tx, type Course, type Lang } from './content/types.ts';
+import { tx, type Course, type Lang, type Lesson } from './content/types.ts';
 import { ExerciseView, initialAnswer } from './ui/exercises.tsx';
 import { CopyButton, Status } from './ui/parts.tsx';
 import { LegacyCourse, ModulePage, ProjectPage, knowledge, moduleDone, mods, type SetState } from './pages/Legacy.tsx';
@@ -223,13 +223,16 @@ function LessonPage({ id, state, setState }: { id: string; state: AppState; setS
     <div className="wrap">
       <p className="eyebrow"><a href={'#c/' + course.id}>{tx(course.title, lang)}</a> · {t('lesson.of', { n: idx + 1, t: course.lessons.length })} · {t('module.minutes', { m: lesson.minutes })}{lesson.lab ? ' · ' + t('lesson.lab') : ''}</p>
       <h1>{tx(lesson.title, lang)}</h1>
-      <section className="lesson">
-        <h2>{t('module.lesson')}</h2>
-        {lesson.explain.map((x, i) => <p key={i}>{tx(x, lang)}</p>)}
-        <div className="example"><span className="eyebrow">{t('module.example')}</span><pre>{tx(lesson.example, lang)}</pre></div>
-      </section>
+      {lesson.guide ? <GuideBody lesson={lesson} lang={lang} onMsg={setMsg} /> : (
+        <section className="lesson">
+          <h2>{t('module.lesson')}</h2>
+          {lesson.explain.map((x, i) => <p key={i}>{tx(x, lang)}</p>)}
+          <div className="example"><span className="eyebrow">{t('module.example')}</span><pre>{tx(lesson.example, lang)}</pre></div>
+        </section>
+      )}
       <section className="card task">
-        <h2>{lesson.lab ? t('lesson.labTask') : t('lesson.practice')}</h2>
+        <h2>{lesson.guide ? t('guide.quiz') : lesson.lab ? t('lesson.labTask') : t('lesson.practice')}</h2>
+        {lesson.guide && <p className="small muted">{t('guide.quizNote')}</p>}
         <ExerciseView
           lesson={lesson}
           lang={lang}
@@ -255,6 +258,12 @@ function LessonPage({ id, state, setState }: { id: string; state: AppState; setS
         </ul>
         <p className="small muted">{t('lesson.sourcesNote')}</p>
       </section>
+      {lesson.guide && (
+        <section className="card guide-take">
+          <h2>{t('guide.takeaways')}</h2>
+          <ul>{lesson.guide.takeaways.map((x, i) => <li key={i}>{tx(x, lang)}</li>)}</ul>
+        </section>
+      )}
       <section className={'card ' + (passed ? 'donecard' : 'subtle')} role="status">
         <h2>{passed ? t('lesson.done') : p?.result?.outcome === 'manual' ? t('ex.manual') : t('lesson.notDone')}</h2>
         <div className="row">
@@ -264,6 +273,67 @@ function LessonPage({ id, state, setState }: { id: string; state: AppState; setS
         </div>
         <span aria-live="polite" className="small">{msg}</span>
         {passed && lesson.lab && <CopyButton text={String(p?.answer ?? '')} label={t('lesson.copyWork')} onMsg={setMsg} />}
+      </section>
+    </div>
+  );
+}
+
+/** Sections of a guided lesson: situation, theory, terms, steps, weak/strong request, prompts, case, practice, caveats. */
+function GuideBody({ lesson, lang, onMsg }: { lesson: Lesson; lang: Lang; onMsg: (m: string) => void }) {
+  const g = lesson.guide!;
+  return (
+    <div className="guide">
+      <section className="card subtle guide-situation">
+        <h2>{t('guide.situation')}</h2>
+        <p>{tx(g.situation, lang)}</p>
+      </section>
+      <section className="lesson">
+        <h2>{t('guide.theory')}</h2>
+        {lesson.explain.map((x, i) => <p key={i}>{tx(x, lang)}</p>)}
+      </section>
+      <section>
+        <h2>{t('guide.terms')}</h2>
+        <div className="table-scroll">
+          <table className="terms">
+            <thead><tr><th scope="col">{t('guide.term')}</th><th scope="col">{t('guide.say')}</th><th scope="col">{t('guide.ru')}</th><th scope="col">{t('guide.meaning')}</th></tr></thead>
+            <tbody>
+              {g.terms.map((x) => (
+                <tr key={x.en}><th scope="row" lang="en">{x.en}</th><td lang="ru" data-label={t('guide.say')}>{x.say}</td><td lang="ru" data-label={t('guide.ru')}>{x.ru}</td><td data-label={t('guide.meaning')}>{tx(x.def, lang)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section>
+        <h2>{t('guide.steps')}</h2>
+        <ol className="guide-steps">{g.steps.map((x, i) => <li key={i}>{tx(x, lang)}</li>)}</ol>
+      </section>
+      <section>
+        <h2>{t('guide.compare')}</h2>
+        <div className="example"><pre>{tx(lesson.example, lang)}</pre></div>
+      </section>
+      <section>
+        <h2>{t('guide.prompts')}</h2>
+        {g.prompts.map((p, i) => (
+          <div key={i} className="example prompt-box">
+            <span className="eyebrow">{tx(p.title, lang)}</span>
+            <pre>{tx(p.text, lang)}</pre>
+            <CopyButton text={tx(p.text, lang)} label={t('guide.copyPrompt')} onMsg={onMsg} />
+          </div>
+        ))}
+      </section>
+      <section className="card subtle">
+        <h2>{t('guide.case')}: {tx(g.practiceCase.title, lang)}</h2>
+        <p style={{ whiteSpace: 'pre-line' }}>{tx(g.practiceCase.text, lang)}</p>
+        <p className="small muted">{t('guide.caseNote')}</p>
+      </section>
+      <section>
+        <h2>{t('guide.practice')}</h2>
+        <ol className="guide-steps">{g.practice.map((x, i) => <li key={i}>{tx(x, lang)}</li>)}</ol>
+      </section>
+      <section className="card subtle guide-caveats">
+        <h2>{t('guide.caveats')}</h2>
+        <ul>{g.caveats.map((x, i) => <li key={i}>{tx(x, lang)}</li>)}</ul>
       </section>
     </div>
   );

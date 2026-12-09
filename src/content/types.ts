@@ -61,8 +61,38 @@ export type Exercise =
   /** A full practical tool (course final project): audit, fix, re-check and export. */
   | { kind: 'tool'; tool: ToolId; task: L };
 
+/** An English term with a Russian translation and a Russian-letter pronunciation guide. */
+export interface Term {
+  en: string;
+  ru: string;
+  /** How to say the English term, written in Russian letters, e.g. «промпт». */
+  say: string;
+  def: L;
+}
+
+/** Extra sections of a guided lesson (course 10). All fields are bilingual. */
+export interface Guide {
+  /** A short work situation that opens the lesson. */
+  situation: L;
+  terms: Term[];
+  /** Numbered step-by-step instructions. */
+  steps: L[];
+  /** Ready prompts to copy into Claude. */
+  prompts: { title: L; text: L }[];
+  /** A worked example from KUBERA work (GeoAI, RIDGE, Ollama), anonymised and synthetic. */
+  practiceCase: { title: L; text: L };
+  /** Practical assignments. */
+  practice: L[];
+  /** Feature, plan and safety caveats. */
+  caveats: L[];
+  /** The main points to remember. */
+  takeaways: L[];
+}
+
 export interface Lesson {
   id: string;
+  /** Guided lesson sections (course 10). */
+  guide?: Guide;
   v: number;
   title: L;
   minutes: number;
@@ -84,6 +114,8 @@ export interface Course {
   outcome: L;
   /** The original course with its own pages (m1–m5 + project). */
   legacy?: boolean;
+  /** A guided course: long lessons with steps, prompts and a quiz (course 10). Not built on the warm-up/lab pattern. */
+  guided?: boolean;
   /** Key terms for absolute beginners, in English and Russian. */
   glossary?: { term: L; def: L }[];
   lessons: Lesson[];

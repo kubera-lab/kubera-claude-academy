@@ -11,7 +11,7 @@ Mirror: https://kubera-lab.github.io/kubera-claude-academy/
 ## Start in one minute
 1. Open the site. No account, no sign-up.
 2. Press **EN / RU** at the top right to choose the language.
-3. Open **Courses** and pick one of the 8 courses.
+3. Open **Courses** and pick one of the 10 courses.
 4. Each course: read the short lesson → do the **warm-up** → do the **lab** → finish with the **final project** (a real tool).
 5. Press **Check** in any task: the result appears at once, with what to fix.
 6. Download your final project files and add them to your GitHub portfolio. Progress is saved in your browser; **Dashboard → Download progress backup** saves it as a file.
@@ -38,6 +38,30 @@ KUBERA runs two separate learning platforms. They are developed independently an
 Free, self-paced AI courses for adult beginners. Every lesson ends with a task that is **checked automatically by fixed rules** — real SQL runs in the browser, real JavaScript runs against hidden tests. No account, no paid AI service, no tracking.
 
 **Principle:** LEARN → BUILD → TEST → VERIFY → PORTFOLIO.
+
+## New: course 10 — Claude: From Beginner to AI Automation
+
+A separate free course of **15 guided lessons** (EN/RU), open at `#c/claude`. No registration, no purchase.
+
+| # | Lesson | Practical result |
+|---|---|---|
+| 1 | Claude basics and setting up your workspace | Privacy setting, project with instructions, "never paste" list |
+| 2 | Prompt engineering | Weak vs strong prompt with success criteria |
+| 3 | Document analysis | Evidence-first extraction with page references and gaps |
+| 4 | Email and business communication | Bilingual email draft, recipient check, no automatic sending |
+| 5 | Research and reports | Evidence-first brief from primary sources |
+| 6 | Data analysis | Audit of a synthetic property CSV with an audit trail |
+| 7 | Content creation | Fact-checked portfolio post |
+| 8 | Meeting preparation | Agenda, decisions and actions for a fictional RIDGE meeting |
+| 9 | Task automation | Workflow with triggers, approval gates and failure handling |
+| 10 | Claude Artifacts | Small interactive tool built from a spec and tested |
+| 11 | Claude Code and GitHub | Branch, diff, tests, pull request, secrets in GitHub Secrets |
+| 12 | Computer use | Risk check and a safe read-only demonstration |
+| 13 | Workflow design | Process map, exceptions, RACI, baseline |
+| 14 | Advanced prompt engineering | Prompt chain, structured output, test set, injection cases |
+| 15 | Build your own AI automation system | Capstone: evidence-first workflow with validation, audit trail and human approval |
+
+Each lesson has: situation, theory, key terms with Russian translation and pronunciation, step-by-step instructions, a weak/strong request comparison, copyable prompts, an anonymised example from KUBERA GeoAI, RIDGE or Ollama work (synthetic data only), practical assignments, plan and safety caveats, a quiz that explains every answer, takeaways, and official documentation links. Facts about Claude plans and features were checked against official Anthropic pages on **9 December 2026** (`src/content/claudeSources.ts`); re-check them before each release. Topic list inspired only by a public advertisement; all text is original. Content licence proposal: [docs/claude-course/CONTENT-LICENSE-PROPOSAL.md](docs/claude-course/CONTENT-LICENSE-PROPOSAL.md).
 
 ## What is in v1.0
 
