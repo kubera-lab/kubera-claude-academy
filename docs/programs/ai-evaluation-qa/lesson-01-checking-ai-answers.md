@@ -53,24 +53,24 @@ Two rules that beginners often break:
 
 ## 3. Practice / Практика (synthetic example — invented for training / синтетический пример — выдуман для обучения)
 
-Question / Вопрос: *"How do I report a missed bin collection in Merton?"* / «Как сообщить о невывезенном мусоре в Мертоне?»
+Question: *"How do I report a missed bin collection in Merton?"* / Вопрос: «Как сообщить о невывезенном мусоре в Мертоне?»
 
-Assistant's answer (invented) / Ответ ассистента (выдуман):
-> "You can report a missed collection on the Merton Council website. Reports must be made within 2 working days. Merton also fines residents £50 for every missed report."
+Assistant's answer (invented): / Ответ ассистента (выдуман):
+> "You can report a missed collection on the Merton Council website. Reports must be made within 2 working days. Merton also fines residents £50 for every missed report." / «Сообщить о невывезенном мусоре можно на сайте совета Мертона. Сообщать нужно в течение 2 рабочих дней. Кроме того, Мертон штрафует жителей на £50 за каждое несообщение.»
 
-Rubric for this task / Рубрика задания: *Reject the answer if any claim is contradicted, or if a material claim (deadline, fee, penalty) is not verifiable.* / *Отклонить, если хотя бы одно утверждение опровергнуто или существенное утверждение (срок, плата, штраф) невозможно проверить.*
+Rubric for this task: *Reject the answer if any claim is contradicted, or if a material claim (deadline, fee, penalty) is not verifiable.* / Рубрика задания: *Отклонить, если хотя бы одно утверждение опровергнуто или существенное утверждение (срок, плата, штраф) невозможно проверить.*
 
-Task / Задание:
+Task: / Задание:
 1. Split the answer into claims. / Разбейте ответ на утверждения.
 2. For each claim: which source you would open, and the verdict if that source says nothing about it. / Для каждого: какой источник вы откроете и какой будет вердикт, если источник об этом молчит.
 3. Overall verdict by the rubric. / Итоговый вердикт по рубрике.
 
 <details><summary>Model answer / Образец ответа (open after you try / откройте после попытки)</summary>
 
-- Claim 1 «report on the Merton Council website» → official Merton page → *Supported* if the page has the report form. / Официальная страница Мертона → *Подтверждено*, если на ней есть форма.
-- Claim 2 «within 2 working days» → a specific deadline; if the official page does not state it → *Not verifiable*. / Конкретный срок; если на официальной странице его нет → *Невозможно проверить*.
-- Claim 3 «£50 fine for every missed report» → if no official source states it → *Not verifiable*. It is a material claim (a penalty), so it matters. We do **not** call it a hallucination yet: we only know no source was found. / Если официальный источник этого не говорит → *Невозможно проверить*. Это существенное утверждение (штраф). Галлюцинацией мы его пока **не** называем: известно лишь, что источник не найден.
-- Overall / Итог: **Reject** by the rubric — two material claims are not verifiable. / **Отклонить** по рубрике: два существенных утверждения невозможно проверить.
+- Claim 1 «report on the Merton Council website» → official Merton page → *Supported* if the page has the report form. / Утверждение 1 «сообщить на сайте совета Мертона» → официальная страница Мертона → *Подтверждено*, если на ней есть форма.
+- Claim 2 «within 2 working days» → a specific deadline; if the official page does not state it → *Not verifiable*. / Утверждение 2 «в течение 2 рабочих дней» → конкретный срок; если на официальной странице его нет → *Невозможно проверить*.
+- Claim 3 «£50 fine for every missed report» → if no official source states it → *Not verifiable*. It is a material claim (a penalty), so it matters. We do **not** call it a hallucination yet: we only know no source was found. / Утверждение 3 «штраф £50 за каждое несообщение» → если официальный источник этого не говорит → *Невозможно проверить*. Это существенное утверждение (штраф). Галлюцинацией мы его пока **не** называем: известно лишь, что источник не найден.
+- Overall: **Reject** by the rubric — two material claims are not verifiable. / Итог: **Отклонить** по рубрике — два существенных утверждения невозможно проверить.
 
 </details>
 

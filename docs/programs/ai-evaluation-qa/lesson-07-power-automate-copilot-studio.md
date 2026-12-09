@@ -10,7 +10,7 @@ Goal / Цель: understand how Microsoft's low-code tools are tested, and how t
 How to test a flow (Microsoft Learn):
 - Use **Flow Checker** to find errors before running.
 - Use **Test** in the designer: manually (you perform the trigger) or automatically (repeat a recent trigger).
-- Open the **run history** (kept 28 days by default) and open a failed run: the failed step shows the error and details.
+- Open the **run history** and open a failed run: the failed step shows the error code, the message and the details. Power Automate shows runs from the last 28 days; older runs are no longer listed unless someone saved them. (Run history stored in Dataverse is a separate admin setting: 28 days by default, which an admin can shorten or turn off.)
 - Use **static results** (mock outputs) to test parts of a flow without sending real approvals or emails.
 
 How to test an agent in Copilot Studio:
@@ -26,7 +26,7 @@ How to test an agent in Copilot Studio:
 Как проверить поток (по Microsoft Learn):
 - **Flow Checker** находит ошибки ещё до запуска.
 - **Test** в конструкторе: вручную (вы сами выполняете триггер) или автоматически (повтор недавнего триггера).
-- **Журнал запусков** (по умолчанию хранится 28 дней): откройте неудачный запуск — упавший шаг покажет ошибку и подробности.
+- **Журнал запусков**: откройте неудачный запуск — упавший шаг покажет код ошибки, сообщение и подробности. Power Automate показывает запуски за последние 28 дней; более старые больше не видны, если их никто не сохранил. (Журнал запусков в Dataverse — отдельная настройка администратора: по умолчанию 28 дней, администратор может сократить срок или отключить.)
 - **Статические результаты** (подставные выходные данные) позволяют проверить часть потока, не отправляя настоящие согласования и письма.
 
 Как проверить агента в Copilot Studio:
@@ -49,13 +49,19 @@ How to test an agent in Copilot Studio:
 
 ## 3. Practice / Практика (synthetic example — invented / синтетический пример — выдуман)
 
-A flow: *trigger* "new row in the leads spreadsheet" → *action* "send welcome email". The run history shows 3 runs today: 2 succeeded, 1 failed with error **401** at "send welcome email".
+A flow: *trigger* "new row in the leads spreadsheet" → *action* "send welcome email". / Поток: *триггер* «новая строка в таблице заявок» → *действие* «отправить приветственное письмо».
 
-Task / Задание: what does the error mean, and what do you check first? / Что значит ошибка и что проверить первым?
+The run history shows 3 runs today: 2 succeeded, 1 failed with error **401 Unauthorized** at "send welcome email". / Журнал запусков показывает 3 запуска за сегодня: 2 успешных, 1 упал с ошибкой **401 Unauthorized** на шаге «отправить приветственное письмо».
+
+Task: what does 401 mean, and how do you find the exact cause? / Задание: что значит 401 и как найти точную причину?
 
 <details><summary>Model answer / Образец ответа</summary>
 
-401 means access denied — usually the email connection is not authenticated or lost its permission. First open the failed run, read the step details, then check the connection's sign-in. Do not re-run the flow with real customers until a test run passes. / 401 — доступ запрещён, обычно соединение с почтой не авторизовано или потеряло права. Сначала откройте неудачный запуск и прочитайте подробности шага, затем проверьте вход в соединение. Не перезапускайте поток на реальных клиентах, пока не пройдёт тестовый запуск.
+401 Unauthorized means the service rejected the request because authentication failed: the connection's credentials are missing, invalid or expired. It is not the same as 403 Forbidden, where the sign-in works but permission to the resource is missing. / 401 Unauthorized означает, что сервис отклонил запрос, потому что аутентификация не прошла: учётные данные соединения отсутствуют, неверны или устарели. Это не то же самое, что 403 Forbidden: там вход работает, но нет прав на ресурс.
+
+Do not guess the cause. Open the failed run, expand the red step and read its status code and error message. Then open the connection that step uses and check its status. Microsoft lists typical causes: an expired token, a changed password, an MFA change, or a disabled account. Record the cause you actually see in the run details. / Не угадывайте причину. Откройте неудачный запуск, раскройте красный шаг и прочитайте код и текст ошибки. Затем откройте соединение, которое использует этот шаг, и проверьте его статус. Microsoft перечисляет типичные причины: истёкший токен, сменённый пароль, изменение MFA или отключённая учётная запись. Запишите ту причину, которую действительно видно в подробностях запуска.
+
+After the connection is fixed, run a test with a test row first. Do not re-run the flow for real customers until the test passes. / После исправления соединения сначала выполните тест на тестовой строке. Не перезапускайте поток для реальных клиентов, пока тест не пройдёт.
 
 </details>
 
@@ -82,7 +88,7 @@ Task / Задание: what does the error mean, and what do you check first? / 
 
 1 — **a**. The failed step holds the error details. / Подробности ошибки — в упавшем шаге.
 2 — **a**. (b) mocks are for testing, not production; (c) is misuse. / (b) подстановки — для тестов, не для работы; (c) — злоупотребление.
-3 — **a**. / —
+3 — **a**. (b) and (c) are not shown there; the map shows how the agent reached its answer. / (b) и (c) там не показываются; карта показывает, как агент пришёл к ответу.
 4 — **b**. Microsoft Learn notes timer-based events may not fire in the test panel. / Microsoft Learn отмечает, что события по таймеру могут не срабатывать в панели теста.
 
 </details>
@@ -91,4 +97,7 @@ Task / Задание: what does the error mean, and what do you check first? / 
 
 - Microsoft Learn, *Test cloud flows*: https://learn.microsoft.com/power-automate/guidance/coding-guidelines/test-cloud-flows
 - Microsoft Learn, *Troubleshoot a cloud flow*: https://learn.microsoft.com/power-automate/fix-flow-failures
+- Microsoft Learn, *Cloud flow error code reference*: https://learn.microsoft.com/power-automate/error-reference
+- Microsoft Learn, *Missing runs or triggers history for a flow*: https://learn.microsoft.com/troubleshoot/power-platform/power-automate/flow-run-issues/missing-runs-or-triggers-history-for-a-flow
+- Microsoft Learn, *Manage cloud flow run history in Dataverse*: https://learn.microsoft.com/power-automate/dataverse/cloud-flow-run-metadata
 - Microsoft Learn, *Test your agent* (Copilot Studio): https://learn.microsoft.com/microsoft-copilot-studio/authoring-test-bot

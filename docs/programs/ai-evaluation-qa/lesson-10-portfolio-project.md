@@ -48,14 +48,16 @@ What makes it trustworthy: fixed rules, dated sources, counts not impressions, l
 
 ## 3. Practice / Практика
 
-Choose your project (A, B or C) and write the first 5 lines of its README: goal, source + link, licence, date, one thing you will **not** check. / Выберите проект и напишите первые 5 строк README.
+Choose your project (A, B or C) and write the first 5 lines of its README: goal, source + link, licence, date, one thing you will **not** check. / Выберите проект (A, B или C) и напишите первые 5 строк его README: цель, источник и ссылка, лицензия, дата, одна вещь, которую вы **не** проверяете.
 
 <details><summary>Example / Пример</summary>
+
+The README is written in English, as in a real portfolio. / README пишется на английском, как в настоящем портфолио.
 
 ```
 Goal: check 20 AI answers about Merton bin collections against the official council pages.
 Source: https://www.merton.gov.uk (pages listed in sources.csv), checked 2026-12-09.
-Licence: council page text is quoted briefly with links; no copying of whole pages.
+Licence: not verified (reuse licence of the council pages not yet confirmed); only links and short notes in our own words.
 Rubric: rubric.md, written before testing (v1, 2026-12-09).
 Not checked: answers in other languages; behaviour of the live council form.
 ```
@@ -85,8 +87,8 @@ Not checked: answers in other languages; behaviour of the live council form.
 
 1 — **b**. (a) is decoration; (c) is an unsupported claim. / (a) — украшение; (c) — неподтверждённое заявление.
 2 — **a**. (b) is fitting rules to results (Lesson 6). / (b) — подгонка правил под результат (урок 6).
-3 — **b**. / —
-4 — **b**. / —
+3 — **b**. (a) hides risk from the reader; (c) avoids your own gaps. / (a) скрывает риск от читателя; (c) уходит от собственных пробелов.
+4 — **b**. (a) and (c): usefulness or realism never justify publishing someone's personal data. / (a) и (c): польза или реалистичность не оправдывают публикацию чужих личных данных.
 
 </details>
 

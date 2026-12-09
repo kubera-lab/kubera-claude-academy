@@ -67,21 +67,21 @@ Each issue line gives: record ID(s), dimension, expected, found, source/rule, an
 | H4 | CR4 1AA | flat | flat | 2021 |
 | H5 | CR4 2BB | house | house | 2008 |
 
-Project rule / Правило проекта: certificates older than 10 years count as expired (year 2026). The certificate data has **not** been verified against the official register. / Сертификаты старше 10 лет считаются просроченными (год 2026). Данные сертификатов с официальным реестром **не** сверялись.
+Project rule: certificates older than 10 years count as expired (year 2026). The certificate data has **not** been verified against the official register. / Правило проекта: сертификаты старше 10 лет считаются просроченными (год 2026). Данные сертификатов с официальным реестром **не** сверялись.
 
-Task / Задание: find the issues, name the dimension, and give three separate counts: issues, records affected, pairs. / Найдите проблемы, назовите измерение и дайте три отдельных числа: проблемы, затронутые записи, пары.
+Task: find the issues, name the dimension, and give three separate counts: issues, records affected, pairs. / Задание: найдите проблемы, назовите измерение и дайте три отдельных числа: проблемы, затронутые записи, пары.
 
 <details><summary>Model answer / Образец ответа</summary>
 
-- H2 — postcode missing → **Completeness**. / Нет индекса → **Полнота**.
-- H3 — listing "flat" vs certificate "house" → **inconsistency between two sources — potential accuracy issue**; the certificate is not verified, so we do not yet know which is right. / «квартира» против «дом» → **несогласованность двух источников — возможная проблема точности**; сертификат не проверен, поэтому неизвестно, что верно.
-- H1 and H4 — match on every non-ID field → **possible duplicate (Uniqueness)**, 1 pair; check they are the same home before any deletion. / Совпадают во всех полях, кроме ID → **возможный дубликат (Уникальность)**, 1 пара; проверить, один ли это объект, до любого удаления.
-- H5 — certificate 2008, older than 10 years → **Timeliness**. / Сертификат 2008 года, старше 10 лет → **Актуальность**.
+- H2 — postcode missing → **Completeness**. / H2 — нет индекса → **Полнота**.
+- H3 — listing "flat" vs certificate "house" → **inconsistency between two sources — potential accuracy issue**; the certificate is not verified, so we do not yet know which is right. / H3 — в объявлении «квартира», в сертификате «дом» → **несогласованность двух источников — возможная проблема точности**; сертификат не проверен, поэтому неизвестно, что верно.
+- H1 and H4 — match on every non-ID field → **possible duplicate (Uniqueness)**, 1 pair; check they are the same home before any deletion. / H1 и H4 — совпадают во всех полях, кроме ID → **возможный дубликат (Уникальность)**, 1 пара; до любого удаления проверить, один ли это объект.
+- H5 — certificate 2008, older than 10 years → **Timeliness**. / H5 — сертификат 2008 года, старше 10 лет → **Актуальность**.
 
-Counts / Подсчёт:
-- **Issues: 4** (missing postcode, type inconsistency, possible duplicate, expired certificate). / **Проблем: 4.**
-- **Records affected: 5** (H1, H2, H3, H4, H5). / **Затронутых записей: 5.**
-- **Duplicate pairs: 1** (H1–H4). / **Пар дубликатов: 1.**
+Counts: / Подсчёт:
+- **Issues: 4** (missing postcode, type inconsistency, possible duplicate, expired certificate). / **Проблем: 4** (нет индекса, несогласованный тип, возможный дубликат, просроченный сертификат).
+- **Records affected: 5** (H1, H2, H3, H4, H5). / **Затронутых записей: 5** (H1, H2, H3, H4, H5).
+- **Duplicate pairs: 1** (H1–H4). / **Пар дубликатов: 1** (H1–H4).
 
 These are three different units; they are not added together. / Это три разные единицы, их не складывают.
 

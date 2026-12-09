@@ -51,13 +51,17 @@ Safety habits for both:
 
 ## 3. Practice / Практика (synthetic example — invented / синтетический пример — выдуман)
 
-A Zap copies new web-form enquiries into a spreadsheet. The trigger test record has name "Anna", email filled, message "Hello". The test passed.
+A Zap copies new web-form enquiries into a spreadsheet. The trigger test record has name "Anna", email filled, message "Hello". The test passed. / Zap копирует новые заявки с веб-формы в таблицу. В тестовой записи триггера имя «Anna», email заполнен, сообщение «Hello». Тест пройден.
 
-Task / Задание: list 3 more test cases you need before switching it on. / Перечислите ещё 3 тест-кейса, нужных до включения.
+Task: list 3 more test cases you need before switching it on. / Задание: перечислите ещё 3 тест-кейса, нужных до включения.
 
 <details><summary>Model answer / Образец ответа</summary>
 
-Examples / Примеры: (1) empty email field / пустое поле email; (2) a name with non-Latin letters, e.g. «Николай» / имя не латиницей; (3) the same enquiry submitted twice — does it create a duplicate row? / одна и та же заявка дважды — появится ли дубль? Also: the spreadsheet is unavailable — is anyone notified? / Также: таблица недоступна — уведомят ли кого-то?
+1. An empty email field. / Пустое поле email.
+2. A name with non-Latin letters, e.g. «Николай». / Имя не латиницей, например «Николай».
+3. The same enquiry submitted twice — does it create a duplicate row? / Одна и та же заявка дважды — появится ли дубль строки?
+
+Also: the spreadsheet is unavailable — is anyone notified? / Также: таблица недоступна — уведомят ли кого-то?
 
 </details>
 
@@ -82,7 +86,7 @@ Examples / Примеры: (1) empty email field / пустое поле email; 
 
 <details><summary>Key and explanations / Ключ и объяснения</summary>
 
-1 — **a**. / —
+1 — **a**. (b) and (c) are not what a trigger test does; it only pulls a sample record. / (b) и (c) — не то, что делает проверка триггера; она только загружает образец записи.
 2 — **a**. (b) switching on is a separate step. / (b) включение — отдельный шаг.
 3 — **b**. (a) overclaims; (c) underclaims — it is real evidence for one case. / (a) — преувеличение; (c) — преуменьшение: это реальное доказательство для одного случая.
 4 — **b**. You cannot fix what you do not see. / Нельзя исправить то, чего не видно.

@@ -47,12 +47,11 @@ Useful phrases:
 
 ## 3. Practice / Практика
 
-Rewrite in the 4-part order: *"the bot was bad and said wrong stuff about bins maybe"*. / Перепишите в порядке из 4 частей.
+Rewrite in the 4-part order: *"the bot was bad and said wrong stuff about bins maybe"*. / Перепишите в порядке из 4 частей: «бот был плохой и, кажется, наговорил ерунды про мусор».
 
 <details><summary>Model answer / Образец ответа</summary>
 
-"Answer 3 states that residents are fined £50 for a missed report. The official Merton page (checked 9 Dec 2026) does not mention any fine. A resident could be misled. Please remove the claim or add an official source."
-/ «Ответ 3 утверждает, что за несообщение штрафуют на £50. Официальная страница Мертона (проверено 9 дек 2026) штраф не упоминает. Житель может быть введён в заблуждение. Пожалуйста, уберите утверждение или добавьте официальный источник.»
+"Answer 3 states that residents are fined £50 for a missed report. The official Merton page (checked 9 Dec 2026) does not mention any fine. A resident could be misled. Please remove the claim or add an official source." / «Ответ 3 утверждает, что за несообщение штрафуют на £50. Официальная страница Мертона (проверено 9 дек 2026) штраф не упоминает. Житель может быть введён в заблуждение. Пожалуйста, уберите утверждение или добавьте официальный источник.»
 
 </details>
 

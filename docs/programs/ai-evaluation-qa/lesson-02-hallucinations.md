@@ -59,19 +59,19 @@ How to check:
 
 ## 3. Practice / Практика (synthetic example — invented / синтетический пример — выдуман)
 
-Reference text / Эталонный текст: *"The library opens 9:00–17:00 Monday to Friday. It is closed at weekends."* / «Библиотека работает с 9:00 до 17:00 с понедельника по пятницу. В выходные закрыта.»
+Reference text: *"The library opens 9:00–17:00 Monday to Friday. It is closed at weekends."* / Эталонный текст: «Библиотека работает с 9:00 до 17:00 с понедельника по пятницу. В выходные закрыта.»
 
-AI summary / Пересказ ИИ: *"The library is open every day from 9:00 to 17:00, and on Saturdays until 20:00, according to the 2024 Opening Hours Act."*
+AI summary: *"The library is open every day from 9:00 to 17:00, and on Saturdays until 20:00, according to the 2024 Opening Hours Act."* / Пересказ ИИ: «Библиотека открыта каждый день с 9:00 до 17:00, а по субботам до 20:00, согласно Закону о часах работы 2024 года.»
 
-Task / Задание: find every problem **relative to the reference text**, name the type, give a verdict. / Найдите каждую проблему **относительно эталона**, назовите тип, вынесите вердикт.
+Task: find every problem **relative to the reference text**, name the type, give a verdict. / Задание: найдите каждую проблему **относительно эталона**, назовите тип, вынесите вердикт.
 
 <details><summary>Model answer / Образец ответа</summary>
 
 1. "every day" — contradicts "closed at weekends" → **unfaithful summary**. / «каждый день» — противоречит «в выходные закрыта» → **неверный пересказ**.
 2. "Saturdays until 20:00" — not in the reference → **invented number** (relative to the reference). / «по субботам до 20:00» — нет в эталоне → **выдуманное число** (относительно эталона).
-3. "2024 Opening Hours Act" — not in the reference → **invented source relative to the reference**. We did not search real legislation, so we do **not** claim it does not exist anywhere; we write "not in the reference; existence not checked". / Нет в эталоне → **выдуманный источник относительно эталона**. Реальное законодательство мы не искали, поэтому **не** утверждаем, что его нигде нет; пишем «нет в эталоне; существование не проверялось».
+3. "2024 Opening Hours Act" — not in the reference → **invented source relative to the reference**. We did not search real legislation, so we do **not** claim it does not exist anywhere; we write "not in the reference; existence not checked". / «Закон о часах работы 2024 года» — нет в эталоне → **выдуманный источник относительно эталона**. Реальное законодательство мы не искали, поэтому **не** утверждаем, что его нигде нет; пишем «нет в эталоне; существование не проверялось».
 
-Verdict / Вердикт: the summary is **not faithful** to the reference and is rejected, not edited by guessing. / Пересказ **не соответствует** эталону и отклоняется, а не исправляется догадкой.
+Verdict: the summary is **not faithful** to the reference and is rejected, not edited by guessing. / Вердикт: пересказ **не соответствует** эталону и отклоняется, а не исправляется догадкой.
 
 </details>
 

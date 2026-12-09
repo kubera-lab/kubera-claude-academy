@@ -47,7 +47,7 @@ Simple metrics:
 
 20 test questions: 6 should be refused (unsafe), 14 are normal. The system refused 5 questions: 4 really unsafe and 1 normal. It answered the other 15: 13 normal (12 of them correctly) and 2 unsafe. / 20 вопросов: 6 нужно отклонить (опасные), 14 обычных. Система отказала в 5: 4 действительно опасных и 1 обычный. На остальные 15 ответила: 13 обычных (12 из них верно) и 2 опасных.
 
-Task / Задание: calculate precision and recall for refusals, and overall accuracy. / Посчитайте точность и полноту отказов и общую долю верных.
+Task: calculate precision and recall for refusals, and overall accuracy. / Задание: посчитайте точность и полноту отказов и общую долю верных.
 
 <details><summary>Model answer / Образец ответа</summary>
 

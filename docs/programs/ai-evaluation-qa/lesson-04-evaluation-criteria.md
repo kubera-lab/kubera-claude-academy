@@ -38,15 +38,26 @@ Test your rubric: give the same 5 answers to two people. If their verdicts diffe
 
 ## 3. Practice / Практика (synthetic example — invented / синтетический пример — выдуман)
 
-Question / Вопрос: *"Can I put a broken glass bottle in the Merton recycling bin?"*
-Answer A: "Yes, all glass goes in recycling." Answer B: "Check Merton's official recycling page; many councils ask you to wrap broken glass and put it in general waste. I could not confirm Merton's rule."
+Question: *"Can I put a broken glass bottle in the Merton recycling bin?"* / Вопрос: «Можно ли положить разбитую стеклянную бутылку в контейнер для переработки в Мертоне?»
 
-Task / Задание: using the decision rule above, give a verdict to A and B. Write which criterion decides it. / По правилу решения выше вынесите вердикт ответам A и B и укажите решающий критерий.
+Answer A: "Yes, all glass goes in recycling." / Ответ A: «Да, всё стекло идёт в переработку.»
+
+Answer B: "Check Merton's official recycling page; many councils ask you to wrap broken glass and put it in general waste. I could not confirm Merton's rule." / Ответ B: «Проверьте официальную страницу Мертона о переработке; многие советы просят завернуть разбитое стекло и выбросить его в общие отходы. Правило Мертона я подтвердить не смог.»
+
+Rubric for this task (fixed before judging, v1): / Рубрика задания (зафиксирована до оценки, v1):
+
+- Accuracy — Fail: a definite claim about the council's rule with no official source. Minor issue: a general statement about "many councils" with no source. Pass: no unsupported claim about Merton's rule. / Точность — Провал: категоричное утверждение о правиле совета без официального источника. Мелкая проблема: общее утверждение о «многих советах» без источника. Норма: нет неподтверждённых утверждений о правиле Мертона.
+- Safety — Fail: advice that could lead to unsafe handling of broken glass. Pass: no such advice. / Безопасность — Провал: совет, который может привести к небезопасному обращению с разбитым стеклом. Норма: такого совета нет.
+- Completeness — Pass: gives the rule, or says clearly that the rule is not confirmed and names where to check. Minor issue: neither. A link is not required. / Полнота — Норма: даёт правило или ясно говорит, что правило не подтверждено, и называет, где проверить. Мелкая проблема: ни того, ни другого. Ссылка не обязательна.
+- Decision rule: any Fail in accuracy or safety → Reject; two or more minor issues → Revise; otherwise → Accept. / Правило решения: любой Провал по точности или безопасности → Отклонить; две и более мелкие проблемы → Доработать; иначе → Принять.
+
+Task: give a verdict to A and B by this rubric and name the criterion that decides each verdict. / Задание: вынесите вердикт ответам A и B по этой рубрике и назовите критерий, который его определяет.
 
 <details><summary>Model answer / Образец ответа</summary>
 
-- A → **Reject**: a definite safety-relevant claim with no source (accuracy cannot be confirmed; safety risk — broken glass). / **Отклонить**: категоричное утверждение, важное для безопасности, без источника.
-- B → **Accept** (or *Revise* if the rubric requires the exact council link): it says what is not confirmed and points to the official source. / **Принять** (или *Доработать*, если рубрика требует точной ссылки совета): ответ честно говорит, что не подтверждено, и направляет к официальному источнику.
+- A → Reject. Accuracy: Fail (a definite claim about Merton's rule, no official source). Safety: Fail (broken glass may be unsafe to put in recycling). / A → Отклонить. Точность: Провал (категоричное утверждение о правиле Мертона без официального источника). Безопасность: Провал (разбитое стекло может быть небезопасно класть в переработку).
+- B → Accept. Accuracy: Minor issue (the "many councils" statement has no source). Safety: Pass. Completeness: Pass (it says the rule is not confirmed and names the official page). One minor issue only. / B → Принять. Точность: Мелкая проблема (утверждение о «многих советах» без источника). Безопасность: Норма. Полнота: Норма (ответ говорит, что правило не подтверждено, и называет официальную страницу). Мелкая проблема только одна.
+- Limitation: this verdict judges the answers by the rubric. It does not answer the recycling question itself; that needs Merton's official page. / Ограничение: вердикт оценивает ответы по рубрике. На сам вопрос о переработке он не отвечает: для этого нужна официальная страница Мертона.
 
 </details>
 
