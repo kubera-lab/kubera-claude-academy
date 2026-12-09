@@ -234,3 +234,24 @@ input[type='search'], .field input { width: 100%; }
 .tool pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .trace { grid-template-columns: minmax(0, 1fr); }
 .tstep select { width: 100%; min-width: 0; }
+
+/* Guided lessons (course 9): terms table, steps, prompts */
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.terms { width: 100%; min-width: 0; border-collapse: collapse; font-size: 15px; }
+.guide > section { margin-top: 22px; }
+table.terms th, table.terms td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+table.terms thead th { font-size: 13px; color: var(--muted); font-weight: 600; }
+table.terms tbody th { white-space: nowrap; }
+.guide-steps { padding-left: 1.4em; display: grid; gap: 6px; }
+.prompt-box button { margin-top: 10px; }
+.guide-take ul, .guide-caveats ul { padding-left: 1.2em; display: grid; gap: 6px; }
+@media (max-width: 640px) {
+  table.terms, table.terms tbody, table.terms tr, table.terms th, table.terms td { display: block; width: 100%; }
+  table.terms thead { position: absolute; left: -9999px; }
+  table.terms tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+  table.terms th, table.terms td { border: 0; padding: 2px 0; }
+  table.terms tbody th { white-space: normal; }
+}
+@media (max-width: 640px) {
+  table.terms td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); font-size: 13px; }
+}

@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import initSqlJs from 'sql.js';
 import { COURSES, ALL_LESSONS, searchContent } from '../content/catalog.ts';
 import { CONTENT_VERSION } from '../content/types.ts';
+import { CLAUDE_CHECKED } from '../content/claudeSources.ts';
 import { evaluateCode, gradeChoice, gradeClassify, gradeCodeRuns, gradeOrder, gradeSql, gradeManual, evidenceIssues, hashOf } from '../engine/grade.ts';
 import { makeRunner } from '../runtime/sql.ts';
 import { lintInstructions, lintPassed } from '../engine/lint.ts';
@@ -20,10 +21,10 @@ import { MODULES } from './course.ts';
 
 const lessonsOf = (kind: string) => ALL_LESSONS.filter((l) => l.exercise.kind === kind);
 
-test('catalogue: 8 courses; each generic course has lessons, a warm-up, a lab and a final tool', () => {
-  assert.equal(COURSES.length, 8);
-  assert.deepEqual(COURSES.map((c) => c.n), [1, 2, 3, 4, 5, 6, 7, 8]);
-  for (const c of COURSES.filter((x) => !x.legacy)) {
+test('catalogue: 9 courses; each generic course has lessons, a warm-up, a lab and a final tool', () => {
+  assert.equal(COURSES.length, 9);
+  assert.deepEqual(COURSES.map((c) => c.n), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  for (const c of COURSES.filter((x) => !x.legacy && !x.guided)) {
     const tools = c.lessons.filter((l) => l.exercise.kind === 'tool');
     const warm = c.lessons.filter((l) => l.exercise.kind === 'choice' && l.exercise.warmup);
     assert.equal(warm.length, 1, c.id + ' has one warm-up');
@@ -34,9 +35,9 @@ test('catalogue: 8 courses; each generic course has lessons, a warm-up, a lab an
     assert.equal(tools.length, 1, c.id + ' has a final tool');
     assert.equal(c.lessons[c.lessons.length - 1].exercise.kind, 'tool', c.id + ' final tool is last');
   }
-  assert.deepEqual(COURSES.filter((c) => !c.legacy).map((c) => { const e = c.lessons[c.lessons.length - 1].exercise; return e.kind === 'tool' ? e.tool : ''; }), ['safety', 'abtest', 'trace', 'csv', 'sqlreport', 'geojson', 'web']);
-  assert.equal(ALL_LESSONS.length, 42);
-  assert.equal(new Set(ALL_LESSONS.map((l) => l.id)).size, 42, 'lesson ids unique');
+  assert.deepEqual(COURSES.filter((c) => !c.legacy && !c.guided).map((c) => { const e = c.lessons[c.lessons.length - 1].exercise; return e.kind === 'tool' ? e.tool : ''; }), ['safety', 'abtest', 'trace', 'csv', 'sqlreport', 'geojson', 'web']);
+  assert.equal(ALL_LESSONS.length, 57);
+  assert.equal(new Set(ALL_LESSONS.map((l) => l.id)).size, 57, 'lesson ids unique');
   assert.equal(CONTENT_VERSION, '1.1.0');
 });
 
@@ -56,7 +57,7 @@ test('every lesson has an explanation, example, verified sources and both langua
     assert.ok(l.sources.length >= 1, l.id + ' sources');
     for (const s of l.sources) {
       assert.match(s.url, /^https:\/\//);
-      assert.equal(s.checked, '2026-11-16');
+      assert.ok(['2026-11-16', CLAUDE_CHECKED].includes(s.checked), l.id + ' checked date');
       assert.ok(s.license.length > 2);
     }
   }
@@ -279,4 +280,48 @@ test('search finds lessons in both languages', () => {
   assert.ok(searchContent('индекс', 'ru', []).some((h) => h.id === 'dq-2'));
   assert.ok(searchContent('injection', 'en', []).some((h) => h.id === 'prompt-3'));
   assert.deepEqual(searchContent('a', 'en', []), []);
+});
+
+test('course 9 (Claude): 15 guided lessons with every required section in both languages', () => {
+  const c = COURSES.find((x) => x.id === 'claude')!;
+  assert.ok(c && c.guided && c.n === 9);
+  assert.equal(c.lessons.length, 15);
+  const both = (x: { en: string; ru: string }, what: string) => assert.ok(x.en.trim().length > 0 && x.ru.trim().length > 0, what);
+  const qids = new Set<string>();
+  for (const l of c.lessons) {
+    const g = l.guide;
+    assert.ok(g, l.id + ' guide');
+    assert.ok(l.explain.length >= 4, l.id + ' theory');
+    assert.ok(g!.terms.length >= 5, l.id + ' terms');
+    for (const t of g!.terms) assert.ok(t.en && t.ru && t.say && t.def.en && t.def.ru, l.id + ' term ' + t.en);
+    assert.ok(g!.steps.length >= 5, l.id + ' steps');
+    assert.ok(g!.prompts.length >= 2, l.id + ' prompts');
+    assert.ok(g!.practice.length >= 3, l.id + ' practice');
+    assert.ok(g!.caveats.length >= 1, l.id + ' caveats');
+    assert.ok(g!.takeaways.length >= 3, l.id + ' takeaways');
+    for (const x of [g!.situation, g!.practiceCase.title, g!.practiceCase.text, ...g!.steps, ...g!.practice, ...g!.caveats, ...g!.takeaways, ...g!.prompts.flatMap((p) => [p.title, p.text])]) both(x, l.id);
+    assert.ok(l.sources.length >= 2, l.id + ' official sources');
+    for (const s of l.sources) assert.equal(s.checked, CLAUDE_CHECKED, l.id + ' ' + s.url);
+    const ex = l.exercise;
+    assert.equal(ex.kind, 'choice');
+    if (ex.kind === 'choice') {
+      assert.ok(ex.warmup, l.id + ' explanations shown at once');
+      assert.ok(ex.questions.length >= 4, l.id + ' quiz size');
+      for (const q of ex.questions) {
+        assert.ok(!qids.has(q.id), 'unique question id ' + q.id);
+        qids.add(q.id);
+        both(q.why, q.id + ' explanation');
+      }
+      // answers are not always the same option
+    }
+  }
+  const correct = c.lessons.flatMap((l) => (l.exercise.kind === 'choice' ? l.exercise.questions.map((q) => q.correct) : []));
+  assert.ok(new Set(correct).size >= 3, 'correct answers are spread over options');
+});
+
+test('course 9: no secrets or private contact data in lesson text', () => {
+  const c = COURSES.find((x) => x.id === 'claude')!;
+  const text = JSON.stringify(c);
+  assert.doesNotMatch(text, /sk-ant-[A-Za-z0-9]/, 'no API keys');
+  assert.doesNotMatch(text, /@gmail\.com|@kubera/i, 'no real email addresses');
 });

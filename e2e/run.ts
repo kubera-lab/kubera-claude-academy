@@ -106,7 +106,7 @@ async function answerLesson(p: Page, id: string, mode: 'right' | 'wrong'): Promi
   const go = async (h: string) => { await p.goto(BASE + '#' + h); await p.waitForTimeout(120); if (/-final$/.test(h)) await p.locator('.tool').waitFor({ timeout: 8000 }); };
 
   await go('home');
-  check('home shows 8 course cards', (await p.locator('article.ccard').count()) === 8);
+  check('home shows 9 course cards', (await p.locator('article.ccard').count()) === 9);
   check('no "Coming soon" cards', (await p.getByText('Coming soon').count()) === 0);
 
   // ---------- every lesson, wrong first, then right ----------
@@ -287,7 +287,7 @@ async function answerLesson(p: Page, id: string, mode: 'right' | 'wrong'): Promi
   // ---------- dashboard, reload ----------
   await go('dashboard');
   const tiles = async () => (await p.locator('.tiles .tile b').allTextContents()).join(',');
-  const all = '6 / 6,6 / 6,5 / 5,6 / 6,6 / 6,6 / 6,6 / 6,6 / 6';
+  const all = '6 / 6,6 / 6,5 / 5,6 / 6,6 / 6,6 / 6,6 / 6,6 / 6,15 / 15';
   check('dashboard: every course complete', (await tiles()) === all, await tiles());
   check('learning history recorded', (await p.locator('table.results tbody tr').count()) >= 30);
   await p.reload(); await p.waitForTimeout(200);
@@ -314,7 +314,7 @@ async function answerLesson(p: Page, id: string, mode: 'right' | 'wrong'): Promi
   const englishUi = ['Check answers', 'Sources & further reading', 'Run tests', 'Lesson passed', 'Dashboard', 'Courses', 'Your SQL query', 'Run on practice data'];
   const body = await p.locator('body').innerText();
   check('no untranslated UI labels on a Russian lesson page', englishUi.every((s) => !body.includes(s)), englishUi.filter((s) => body.includes(s)).join(', '));
-  for (const h of ['home', 'courses', 'dashboard', 'about', 'search', 'm2', 'project', 'l/agents-2', 'l/dq-4', 'l/web-4', 'l/dq-final', 'l/sql-final', 'l/gis-final', 'l/web-final', 'l/fund-final', 'l/prompt-final', 'l/agents-final', 'c/gis']) {
+  for (const h of ['home', 'courses', 'dashboard', 'about', 'search', 'm2', 'project', 'l/agents-2', 'l/dq-4', 'l/web-4', 'l/dq-final', 'l/sql-final', 'l/gis-final', 'l/web-final', 'l/fund-final', 'l/prompt-final', 'l/agents-final', 'c/gis', 'c/claude', 'l/claude-10']) {
     await go(h);
     const txt = await p.locator('body').innerText();
     const leaks = ['Check answers', 'Run tests', 'Learning history', 'Knowledge check', 'Final project', 'Lesson ', 'Try again', 'Open course'].filter((s) => txt.includes(s));
@@ -352,7 +352,7 @@ async function answerLesson(p: Page, id: string, mode: 'right' | 'wrong'): Promi
 
   // ---------- accessibility (axe-core) ----------
   const axeSrc = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-  for (const h of ['home', 'courses', 'c/sql', 'l/fund-2', 'l/agents-2', 'l/sql-3', 'l/gis-4', 'l/prompt-4', 'l/dq-4', 'l/dq-w', 'l/dq-final', 'l/sql-final', 'l/gis-final', 'l/web-final', 'l/fund-final', 'l/prompt-final', 'l/agents-final', 'm3', 'project', 'dashboard', 'search', 'about']) {
+  for (const h of ['home', 'courses', 'c/sql', 'l/fund-2', 'l/agents-2', 'l/sql-3', 'l/gis-4', 'l/prompt-4', 'l/dq-4', 'l/dq-w', 'l/dq-final', 'l/sql-final', 'l/gis-final', 'l/web-final', 'l/fund-final', 'l/prompt-final', 'l/agents-final', 'c/claude', 'l/claude-1', 'l/claude-11', 'l/claude-15', 'm3', 'project', 'dashboard', 'search', 'about']) {
     await p.goto(BASE + '#' + h); await p.waitForTimeout(150);
     if (/-final$/.test(h)) await p.locator('.tool').waitFor({ timeout: 8000 });
     await p.addScriptTag({ content: axeSrc });
@@ -366,7 +366,7 @@ async function answerLesson(p: Page, id: string, mode: 'right' | 'wrong'): Promi
   // ---------- mobile 390 px ----------
   const m = await b.newPage({ viewport: { width: 390, height: 844 } });
   m.on('pageerror', (e) => errs.push('mobile ' + e.message));
-  for (const h of ['home', 'courses', 'l/sql-2', 'l/gis-4', 'l/dq-4', 'l/agents-2', 'l/dq-final', 'l/sql-final', 'l/gis-final', 'l/web-final', 'l/fund-final', 'l/prompt-final', 'l/agents-final', 'c/web', 'm3', 'project', 'dashboard', 'about']) {
+  for (const h of ['home', 'courses', 'l/sql-2', 'l/gis-4', 'l/dq-4', 'l/agents-2', 'l/dq-final', 'l/sql-final', 'l/gis-final', 'l/web-final', 'l/fund-final', 'l/prompt-final', 'l/agents-final', 'c/web', 'c/claude', 'l/claude-1', 'l/claude-6', 'l/claude-12', 'l/claude-15', 'm3', 'project', 'dashboard', 'about']) {
     await m.goto(BASE + '#' + h); await m.waitForTimeout(150);
     if (/-final$/.test(h)) await m.locator('.tool').waitFor({ timeout: 8000 });
     const sw = await m.evaluate(() => document.documentElement.scrollWidth);
