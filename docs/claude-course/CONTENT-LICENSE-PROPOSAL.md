@@ -1,6 +1,6 @@
 # Content licence proposal for course 10 (for owner review)
 
-Status: **proposal only.** Nothing in this pull request changes the existing licence. The repository remains under the [MIT licence](../../LICENSE).
+Status: **accepted by the owner on 9 December 2026.** Course 10 text is under CC BY 4.0 ([CONTENT-LICENSE.md](../../CONTENT-LICENSE.md)); code and other content stay under the [MIT licence](../../LICENSE).
 
 ## Why a separate content licence
 
