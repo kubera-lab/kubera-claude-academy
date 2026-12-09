@@ -61,7 +61,7 @@ A separate free course of **15 guided lessons** (EN/RU), open at `#c/claude`. No
 | 14 | Advanced prompt engineering | Prompt chain, structured output, test set, injection cases |
 | 15 | Build your own AI automation system | Capstone: evidence-first workflow with validation, audit trail and human approval |
 
-Each lesson has: situation, theory, key terms with Russian translation and pronunciation, step-by-step instructions, a weak/strong request comparison, copyable prompts, an anonymised example from KUBERA GeoAI, RIDGE or Ollama work (synthetic data only), practical assignments, plan and safety caveats, a quiz that explains every answer, takeaways, and official documentation links. Facts about Claude plans and features were checked against official Anthropic pages on **9 December 2026** (`src/content/claudeSources.ts`); re-check them before each release. Topic list inspired only by a public advertisement; all text is original. Content licence proposal: [docs/claude-course/CONTENT-LICENSE-PROPOSAL.md](docs/claude-course/CONTENT-LICENSE-PROPOSAL.md).
+Each lesson has: situation, theory, key terms with Russian translation and pronunciation, step-by-step instructions, a weak/strong request comparison, copyable prompts, an anonymised example from KUBERA GeoAI, RIDGE or Ollama work (synthetic data only), practical assignments, plan and safety caveats, a quiz that explains every answer, takeaways, and official documentation links. Facts about Claude plans and features were checked against official Anthropic pages on **9 December 2026** (`src/content/claudeSources.ts`); re-check them before each release. Topic list inspired only by a public advertisement; all text is original. Course text licence: [CC BY 4.0](CONTENT-LICENSE.md); code stays MIT.
 
 ## What is in v1.0
 
@@ -155,7 +155,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and the issue templates (bug, content, to
 
 ## Licence
 
-Code and course content: [MIT](LICENSE). Third-party sources keep their own licences (see the in-app **Sources** page).
+Code and course content: [MIT](LICENSE). Exception: the text of course 10 (`src/content/courses/claude/`) is under [CC BY 4.0](CONTENT-LICENSE.md). Third-party sources keep their own licences (see the in-app **Sources** page).
 
 ## Sources
 
