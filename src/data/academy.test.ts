@@ -20,10 +20,13 @@ import { MODULES } from './course.ts';
 
 const lessonsOf = (kind: string) => ALL_LESSONS.filter((l) => l.exercise.kind === kind);
 
-test('catalogue: 8 courses; each generic course has lessons, a warm-up, a lab and a final tool', () => {
-  assert.equal(COURSES.length, 8);
-  assert.deepEqual(COURSES.map((c) => c.n), [1, 2, 3, 4, 5, 6, 7, 8]);
-  for (const c of COURSES.filter((x) => !x.legacy)) {
+test('catalogue: 9 courses; each generic course has lessons, a warm-up, a lab and a final tool', () => {
+  assert.equal(COURSES.length, 9);
+  assert.deepEqual(COURSES.map((c) => c.n), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  const ev = COURSES.find((c) => c.id === 'eval')!;
+  assert.equal(ev.lessons.length, 10, 'AI Evaluation & QA has ten lessons');
+  assert.ok(ev.lessons.every((l) => l.exercise.kind === 'choice' && l.exercise.questions.length >= 4), 'each lesson has a checked quiz');
+  for (const c of COURSES.filter((x) => !x.legacy && x.id !== 'eval')) {
     const tools = c.lessons.filter((l) => l.exercise.kind === 'tool');
     const warm = c.lessons.filter((l) => l.exercise.kind === 'choice' && l.exercise.warmup);
     assert.equal(warm.length, 1, c.id + ' has one warm-up');
@@ -34,9 +37,9 @@ test('catalogue: 8 courses; each generic course has lessons, a warm-up, a lab an
     assert.equal(tools.length, 1, c.id + ' has a final tool');
     assert.equal(c.lessons[c.lessons.length - 1].exercise.kind, 'tool', c.id + ' final tool is last');
   }
-  assert.deepEqual(COURSES.filter((c) => !c.legacy).map((c) => { const e = c.lessons[c.lessons.length - 1].exercise; return e.kind === 'tool' ? e.tool : ''; }), ['safety', 'abtest', 'trace', 'csv', 'sqlreport', 'geojson', 'web']);
-  assert.equal(ALL_LESSONS.length, 42);
-  assert.equal(new Set(ALL_LESSONS.map((l) => l.id)).size, 42, 'lesson ids unique');
+  assert.deepEqual(COURSES.filter((c) => !c.legacy && c.id !== 'eval').map((c) => { const e = c.lessons[c.lessons.length - 1].exercise; return e.kind === 'tool' ? e.tool : ''; }), ['safety', 'abtest', 'trace', 'csv', 'sqlreport', 'geojson', 'web']);
+  assert.equal(ALL_LESSONS.length, 52);
+  assert.equal(new Set(ALL_LESSONS.map((l) => l.id)).size, 52, 'lesson ids unique');
   assert.equal(CONTENT_VERSION, '1.1.0');
 });
 
@@ -56,7 +59,7 @@ test('every lesson has an explanation, example, verified sources and both langua
     assert.ok(l.sources.length >= 1, l.id + ' sources');
     for (const s of l.sources) {
       assert.match(s.url, /^https:\/\//);
-      assert.equal(s.checked, '2026-11-16');
+      assert.ok(['2026-11-16', '2026-12-09'].includes(s.checked), l.id + ' source date');
       assert.ok(s.license.length > 2);
     }
   }
