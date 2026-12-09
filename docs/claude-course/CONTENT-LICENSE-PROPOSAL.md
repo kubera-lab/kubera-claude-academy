@@ -1,10 +1,10 @@
-# Content licence proposal for course 9 (for owner review)
+# Content licence proposal for course 10 (for owner review)
 
 Status: **proposal only.** Nothing in this pull request changes the existing licence. The repository remains under the [MIT licence](../../LICENSE).
 
 ## Why a separate content licence
 
-MIT is written for software. The text of course 9 (lessons, prompts, quizzes, examples) is educational content. A content licence tells teachers and learners clearly how they may reuse it.
+MIT is written for software. The text of course 10 (lessons, prompts, quizzes, examples) is educational content. A content licence tells teachers and learners clearly how they may reuse it.
 
 ## Proposal
 

@@ -1,4 +1,4 @@
-// Course 9, lessons 1–5. Original text. Examples are synthetic; no real client data.
+// Course 10, lessons 1–5. Original text. Examples are synthetic; no real client data.
 import { CSRC } from '../../claudeSources.ts';
 import { guided, q, term } from './build.ts';
 

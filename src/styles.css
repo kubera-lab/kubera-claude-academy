@@ -235,7 +235,7 @@ input[type='search'], .field input { width: 100%; }
 .trace { grid-template-columns: minmax(0, 1fr); }
 .tstep select { width: 100%; min-width: 0; }
 
-/* Guided lessons (course 9): terms table, steps, prompts */
+/* Guided lessons (course 10): terms table, steps, prompts */
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table.terms { width: 100%; min-width: 0; border-collapse: collapse; font-size: 15px; }
 .guide > section { margin-top: 22px; }

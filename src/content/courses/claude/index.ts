@@ -1,4 +1,4 @@
-// Course 9: "Claude: From Beginner to AI Automation". 15 guided lessons, free, no registration.
+// Course 10: "Claude: From Beginner to AI Automation". 15 guided lessons, free, no registration.
 // Topic list inspired only by a public advertisement; all content is original. Facts about Claude
 // were checked against official documentation on CLAUDE_CHECKED (see ../../claudeSources.ts).
 import type { Course } from '../../types.ts';
@@ -12,7 +12,7 @@ const LESSONS = [C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C1
 
 export const CLAUDE_COURSE: Course = {
   id: 'claude',
-  n: 9,
+  n: 10,
   guided: true,
   title: l('Claude: From Beginner to AI Automation', 'Claude: от новичка до ИИ-автоматизации'),
   level: l('Beginner to intermediate', 'От начального до среднего'),

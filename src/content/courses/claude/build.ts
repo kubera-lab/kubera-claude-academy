@@ -1,4 +1,4 @@
-// Compact builders for the guided lessons of course 9. Text pairs are [English, Russian].
+// Compact builders for the guided lessons of course 10. Text pairs are [English, Russian].
 import type { ChoiceQ, Lesson, Source, Term } from '../../types.ts';
 
 export type P = [string, string];

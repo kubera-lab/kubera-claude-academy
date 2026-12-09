@@ -70,7 +70,7 @@ export interface Term {
   def: L;
 }
 
-/** Extra sections of a guided lesson (course 9). All fields are bilingual. */
+/** Extra sections of a guided lesson (course 10). All fields are bilingual. */
 export interface Guide {
   /** A short work situation that opens the lesson. */
   situation: L;
@@ -91,7 +91,7 @@ export interface Guide {
 
 export interface Lesson {
   id: string;
-  /** Guided lesson sections (course 9). */
+  /** Guided lesson sections (course 10). */
   guide?: Guide;
   v: number;
   title: L;
@@ -114,7 +114,7 @@ export interface Course {
   outcome: L;
   /** The original course with its own pages (m1–m5 + project). */
   legacy?: boolean;
-  /** A guided course: long lessons with steps, prompts and a quiz (course 9). Not built on the warm-up/lab pattern. */
+  /** A guided course: long lessons with steps, prompts and a quiz (course 10). Not built on the warm-up/lab pattern. */
   guided?: boolean;
   /** Key terms for absolute beginners, in English and Russian. */
   glossary?: { term: L; def: L }[];

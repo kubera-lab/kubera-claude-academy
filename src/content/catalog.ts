@@ -9,6 +9,7 @@ import { GIS } from './courses/gis.ts';
 import { WEBDEV } from './courses/webdev.ts';
 import { CLAUDE_COURSE } from './courses/claude/index.ts';
 import { withExtras } from './extras.ts';
+import { EVALUATION } from './courses/evaluation.ts';
 
 const l = (en: string, ru: string) => ({ en, ru });
 
@@ -24,7 +25,9 @@ export const ASSISTANT: Course = {
   lessons: [],
 };
 
-export const COURSES: Course[] = [FUNDAMENTALS, PROMPTING, ASSISTANT, AGENTS, DATAQUALITY, SQL, GIS, WEBDEV, CLAUDE_COURSE].map(withExtras);
+/** Course 9 (AI Evaluation & QA) is practice-only: ten lessons with checked quizzes, no lab tool; it keeps its own glossary.
+ * Course 10 (Claude: From Beginner to AI Automation) is guided: fifteen long lessons with quizzes. */
+export const COURSES: Course[] = [...[FUNDAMENTALS, PROMPTING, ASSISTANT, AGENTS, DATAQUALITY, SQL, GIS, WEBDEV].map(withExtras), EVALUATION, withExtras(CLAUDE_COURSE)];
 
 export const ALL_LESSONS: (Lesson & { courseId: string })[] = COURSES.flatMap((c) => c.lessons.map((ls) => ({ ...ls, courseId: c.id })));
 

@@ -1,4 +1,4 @@
-// Official sources for course 9 "Claude: From Beginner to AI Automation".
+// Official sources for course 10 "Claude: From Beginner to AI Automation".
 // Every URL was opened on CLAUDE_CHECKED. Lessons explain the ideas in their own words; no text is copied.
 // Claude features and plans change often: re-check these pages before each content release.
 import type { Source } from './types.ts';

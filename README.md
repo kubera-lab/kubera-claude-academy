@@ -11,7 +11,7 @@ Mirror: https://kubera-lab.github.io/kubera-claude-academy/
 ## Start in one minute
 1. Open the site. No account, no sign-up.
 2. Press **EN / RU** at the top right to choose the language.
-3. Open **Courses** and pick one of the 9 courses.
+3. Open **Courses** and pick one of the 10 courses.
 4. Each course: read the short lesson → do the **warm-up** → do the **lab** → finish with the **final project** (a real tool).
 5. Press **Check** in any task: the result appears at once, with what to fix.
 6. Download your final project files and add them to your GitHub portfolio. Progress is saved in your browser; **Dashboard → Download progress backup** saves it as a file.
@@ -39,7 +39,7 @@ Free, self-paced AI courses for adult beginners. Every lesson ends with a task t
 
 **Principle:** LEARN → BUILD → TEST → VERIFY → PORTFOLIO.
 
-## New: course 9 — Claude: From Beginner to AI Automation
+## New: course 10 — Claude: From Beginner to AI Automation
 
 A separate free course of **15 guided lessons** (EN/RU), open at `#c/claude`. No registration, no purchase.
 
