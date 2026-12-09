@@ -218,3 +218,10 @@ footer.foot { text-align: center; color: var(--muted); font-size: 14px; padding:
 .cert-name { font-size: 1.6rem; font-weight: 800; margin: 8px 0; border-bottom: 1px solid currentColor; display: inline-block; padding: 0 18px 4px; min-width: 40%; }
 .cert-note { font-size: .85rem; opacity: .8; margin-top: 18px; }
 @media print { .cert { color: #000; background: #fff; border-color: #000; } .noprint, header, footer, .foot { display: none !important; } body { background: #fff; } .cert { page-break-inside: avoid; } }
+/* Курс k3: подробная теория, разобранный пример, пошаговая инструкция, официальные ссылки */
+.theory { margin-top: 20px; }
+.theory p { max-width: 70ch; }
+.example { margin-top: 16px; }
+.example ol, .howto { padding-left: 22px; display: grid; gap: 8px; }
+.refs ul { padding-left: 20px; display: grid; gap: 6px; }
+.refs a { overflow-wrap: anywhere; }
