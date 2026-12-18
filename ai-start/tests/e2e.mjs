@@ -11,12 +11,13 @@ import { LAB1 } from '../data/lab1.js';
 import { EXAM, EXAM_PASS } from '../data/exam.js';
 import { FINAL_TASK } from '../data/final-task.js';
 import { LAB2 } from '../data/lab2.js';
+import { LAB3 } from '../data/lab3.js';
 
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 // SITE_DIR: проверить собранную копию (например dist/ai-start), а не исходники.
 const root = process.env.SITE_DIR ? path.resolve(process.env.SITE_DIR) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = 8765;
+const PORT = Number(process.env.E2E_PORT) || 8765; // E2E_PORT — если 8765 занят другой программой
 const BASE = `http://127.0.0.1:${PORT}/`;
 const shots = process.env.SHOTS_DIR;
 if (shots) fs.mkdirSync(shots, { recursive: true });
@@ -74,7 +75,7 @@ for (const [label, ctxOpts] of configs) {
     assert.equal(await page.locator('.blocks a.card').count(), LAST_BLOCK);
     assert.equal(await page.locator('.blocks .card.off').count(), 8 - LAST_BLOCK);
     await page.getByText('Кому подходит').waitFor();
-    assert.equal(await page.locator('.labgrid a.card').count(), 2);
+    assert.equal(await page.locator('.labgrid a.card').count(), 3);
     await noHorizontalScroll(page);
     if (shots) await page.screenshot({ path: `${shots}/${label}-home.png`, fullPage: true });
   });
@@ -351,6 +352,33 @@ for (const [label, ctxOpts] of configs) {
     await page.getByText(`Мой словарь: ${n} терминов`).waitFor();
     await noHorizontalScroll(page);
     if (shots) await page.screenshot({ path: `${shots}/${label}-lab2-journal.png`, fullPage: true });
+  });
+
+  await check(`${label}: курс 3 «Claude: от новичка до автоматизации»: теория, пример, шаги, ссылки, все 15 уроков`, async () => {
+    await page.goto(BASE);
+    await page.locator('.labgrid a.card').nth(2).click();
+    await page.getByRole('heading', { name: 'Claude: от новичка до автоматизации с ИИ' }).waitFor();
+    await page.goto(BASE + '#/k3/k3l1');
+    await page.getByRole('button', { name: /Дальше/ }).click();
+    await page.getByRole('heading', { name: 'Теория подробнее' }).waitFor();
+    await noHorizontalScroll(page);
+    if (shots) await page.screenshot({ path: `${shots}/${label}-lab3-theory.png`, fullPage: true });
+    await page.getByRole('button', { name: /Дальше/ }).click();
+    await page.getByRole('button', { name: /Дальше/ }).click();
+    await page.getByRole('heading', { name: LAB3.lessons[0].ru.example.title }).waitFor();
+    await page.getByRole('button', { name: /Дальше/ }).click();
+    await page.getByRole('heading', { name: 'Пошагово' }).waitFor();
+    const links = page.locator('.refs a');
+    assert.equal(await links.count(), LAB3.lessons[0].refs.length);
+    assert.equal(await links.first().getAttribute('rel'), 'noopener noreferrer');
+    await noHorizontalScroll(page);
+    if (shots) await page.screenshot({ path: `${shots}/${label}-lab3-task.png`, fullPage: true });
+    await page.goto(BASE + '#/k3');
+    for (const l of LAB3.lessons) { await page.goto(BASE + `#/k3/${l.id}`); await passLesson(page, l); }
+    await page.goto(BASE + '#/k3');
+    await page.getByText(/Курс пройден/).waitFor();
+    assert.equal(await page.locator('.journal tbody tr').count(), LAB3.lessons.length);
+    await noHorizontalScroll(page);
   });
 
   await check(`${label}: лаборатория без ошибок в консоли`, async () => { assert.deepEqual(errors, []); });

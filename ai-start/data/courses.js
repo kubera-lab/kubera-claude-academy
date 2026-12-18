@@ -43,4 +43,7 @@ export const LAB_COURSES = [
   { id: 'k2', icon: '🤖', open: true,
     title: { ru: 'Локальный ИИ и агенты', en: 'Local AI and agents' },
     sub: { ru: 'Ollama, лицензии моделей, агенты, проверка источников, MCP, расписание и память на примере помощника Замбалы', en: 'Ollama, model licences, agents, source checks, MCP, scheduling and memory, using the Dzambala assistant as the example' } },
+  { id: 'k3', icon: '🛠️', open: true,
+    title: { ru: 'Claude: от новичка до автоматизации с ИИ', en: 'Claude: From Beginner to AI Automation' },
+    sub: { ru: '15 уроков: промпты, документы, почта, исследования, данные, артефакты, Claude Code и GitHub, управление компьютером, процессы и итоговый проект. Факты сверены с официальной документацией 09.12.2026', en: '15 lessons: prompts, documents, email, research, data, artifacts, Claude Code and GitHub, computer use, processes and a capstone. Facts checked against official documentation on 9 Dec 2026' } },
 ];
