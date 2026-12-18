@@ -1,18 +1,19 @@
 // Интерфейс школы: главная, список уроков, урок по шагам, повтор ошибок.
-import { COURSES, LAB_COURSES, BLOCKS } from '../data/courses.js?v=0ac61cd40d';
-import { COURSE1 } from '../data/course1.js?v=0ac61cd40d';
-import { LAB1 } from '../data/lab1.js?v=0ac61cd40d';
-import { LAB2 } from '../data/lab2.js?v=0ac61cd40d';
-import { EXAM, EXAM_PASS } from '../data/exam.js?v=0ac61cd40d';
-import { FINAL_TASK } from '../data/final-task.js?v=0ac61cd40d';
-import { UI } from './i18n.js?v=0ac61cd40d';
+import { COURSES, LAB_COURSES, BLOCKS } from '../data/courses.js?v=5578c253a2';
+import { COURSE1 } from '../data/course1.js?v=5578c253a2';
+import { LAB1 } from '../data/lab1.js?v=5578c253a2';
+import { LAB2 } from '../data/lab2.js?v=5578c253a2';
+import { LAB3 } from '../data/lab3.js?v=5578c253a2';
+import { EXAM, EXAM_PASS } from '../data/exam.js?v=5578c253a2';
+import { FINAL_TASK } from '../data/final-task.js?v=5578c253a2';
+import { UI } from './i18n.js?v=5578c253a2';
 import {
   STORE_KEY, parseProgress, emptyProgress, recordAnswer, finishLesson,
   nextLesson, isUnlocked, checkAnswer, labResult, LAB_PARTS, LAB_TEXT, pickResult,
   examUnlocked, finishExam, setPractice, certificateReady, cleanName,
-} from './logic.js?v=0ac61cd40d';
+} from './logic.js?v=5578c253a2';
 
-const COURSE_DATA = { c1: COURSE1, k1: LAB1, k2: LAB2 };
+const COURSE_DATA = { c1: COURSE1, k1: LAB1, k2: LAB2, k3: LAB3 };
 const ALL_META = [...COURSES, ...LAB_COURSES];
 const app = document.getElementById('app');
 
@@ -297,6 +298,7 @@ function pointsStep(T, next) {
   return h('section', {},
     h('h1', {}, t().points),
     h('ol', { class: 'points' }, T.points.map(([term, text]) => h('li', {}, h('strong', {}, term), h('p', {}, text)))),
+    T.theory && h('section', { class: 'theory' }, h('h2', {}, t().theory), T.theory.map((p) => h('p', {}, p))),
     nextBtn(next));
 }
 
@@ -316,6 +318,7 @@ function compareStep(T, next) {
       h('div', { class: 'cmp-bad' }, h('p', { class: 'eyebrow' }, t().weak), h('p', { class: 'mono-q' }, c.bad)),
       h('div', { class: 'cmp-good' }, h('p', { class: 'eyebrow' }, t().strong), h('p', { class: 'mono-q' }, c.good))),
     h('div', { class: 'note' }, h('strong', {}, t().why + ' '), c.why),
+    T.example && h('section', { class: 'card example' }, h('h2', {}, T.example.title), h('ol', {}, T.example.lines.map((s) => h('li', {}, s)))),
     nextBtn(next));
 }
 
@@ -335,9 +338,13 @@ function tryStep(T, lesson, next) {
     h('h1', {}, T.terms ? t().task : t().tryIt),
     lesson.sim === 'promptLab' && promptLab(),
     lesson.pick && pickSim(lesson.pick[progress.lang]),
+    T.steps && [h('h2', {}, t().howTo), h('ol', { class: 'howto' }, T.steps.map((s) => h('li', {}, s)))],
     h('p', {}, T.practice),
     promptBox,
     copyBtn,
+    T.caveat && h('div', { class: 'note' }, h('strong', {}, t().caveat + ' '), T.caveat),
+    lesson.refs && h('section', { class: 'refs' }, h('h2', {}, t().refs),
+      h('ul', {}, lesson.refs.map(([label, url]) => h('li', {}, h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', lang: 'en' }, label))))),
     nextBtn(next));
 }
 
