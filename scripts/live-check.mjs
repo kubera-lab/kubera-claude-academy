@@ -2,6 +2,7 @@
 // Запуск: node scripts/live-check.mjs [адрес сайта]. Код выхода 1 — есть ошибка; отчёт в live-check-report.md.
 import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { LAB_COURSES } from '../ai-start/data/courses.js';
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 
@@ -56,11 +57,15 @@ for (const [label, opts] of profiles) {
   try {
     await page.goto(`${BASE}ai-start/#/`, { waitUntil: 'load' });
     await page.locator('.labgrid a.card').first().waitFor({ timeout: 15000 });
-    ok(`${label}: главная AI START, Лаборатория (2 курса)`, (await page.locator('.labgrid a.card').count()) === 2);
-    for (const [hash, what] of [['#/c1/c1l1', 'урок «Основы ИИ» 1'], ['#/k1', 'курс Лаборатории 1'], ['#/k2', 'курс Лаборатории 2']]) {
+    const expected = LAB_COURSES.map((c) => `#/${c.id}`).sort();
+    const actual = (await page.locator('.labgrid a.card').evaluateAll((links) => links.map((a) => a.getAttribute('href')))).sort();
+    ok(`${label}: главная AI START, Лаборатория (${expected.length} курса)`, JSON.stringify(actual) === JSON.stringify(expected), `expected ${expected.join(', ')}; got ${actual.join(', ')}`);
+    const routes = [['#/c1/c1l1', 'урок «Основы ИИ» 1', null], ...LAB_COURSES.map((c) => [`#/${c.id}`, c.title.ru, c.title])];
+    for (const [hash, what, title] of routes) {
       await page.goto(`${BASE}ai-start/${hash}`, { waitUntil: 'load' });
       await page.locator('main h1').first().waitFor({ timeout: 15000 });
-      ok(`${label}: прямая ссылка ${hash} (${what})`, (await page.locator('main h1').first().innerText()).trim().length > 0);
+      const heading = (await page.locator('main h1').first().innerText()).trim();
+      ok(`${label}: прямая ссылка ${hash} (${what})`, title ? [title.ru, title.en].includes(heading) : heading.length > 0);
     }
     await page.goto(`${BASE}ai-start/#/c1/c1l1`, { waitUntil: 'load' });
     for (let s = 0; s < 10 && !(await page.locator('.opt').count()); s++) await page.getByRole('button', { name: /Дальше|Next/ }).first().click();
