@@ -3,12 +3,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LAB1 } from '../data/lab1.js';
 import { LAB2 } from '../data/lab2.js';
-const LABS = [LAB1, LAB2];
+import { LAB3 } from '../data/lab3.js';
+const LABS = [LAB1, LAB2, LAB3];
 const ALL = LABS.flatMap((c) => c.lessons);
 import { LAB_COURSES, COURSES } from '../data/courses.js';
 import { validateLesson, checkAnswer, finishLesson, emptyProgress, parseProgress } from '../js/logic.js';
 
-test('лаборатория: отдельный раздел, курсы k1 и k2 открыты, главный курс c1 один', () => {
+test('лаборатория: отдельный раздел, курсы k1, k2 и k3 открыты, главный курс c1 один', () => {
   assert.deepEqual(LAB_COURSES.map((c) => c.id), ['k1', 'k2', 'k3']);
   assert.deepEqual(COURSES.map((c) => c.id), ['c1']);
   assert.ok(LAB_COURSES.every((c) => c.title.ru && c.title.en && c.sub.ru && c.sub.en));
@@ -52,9 +53,10 @@ test('лаборатория: верный ответ начинается со 
   }
 });
 
-test('лаборатория: уроки короткие (до 10 минут, до 4 тезисов по 320 символов)', () => {
+test('лаборатория: короткие уроки k1/k2 до 10 минут, практикум k3 20–30 минут, до 4 тезисов по 320 символов', () => {
   for (const l of ALL) {
-    assert.ok(l.minutes <= 10);
+    if (l.id.startsWith('k3')) assert.ok(l.minutes >= 20 && l.minutes <= 30, l.id);
+    else assert.ok(l.minutes <= 10, l.id);
     for (const lang of ['ru', 'en']) {
       assert.ok(l[lang].points.length <= 4);
       for (const [, text] of l[lang].points) assert.ok(text.length <= 320, `${l.id}/${lang}: ${text.length}`);
@@ -143,7 +145,6 @@ test('курс 2: факты из проверенных источников з
 });
 
 // ---------- Курс k3: «Claude: от новичка до автоматизации с ИИ» ----------
-import { LAB3 } from '../data/lab3.js';
 
 test('курс 3: 15 полных уроков на двух языках, ключи на разных местах, термины совпадают', () => {
   assert.equal(LAB3.lessons.length, 15);
